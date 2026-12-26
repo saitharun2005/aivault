@@ -1,0 +1,55 @@
+# AIVault: The Play Store for AI
+
+## Run it
+
+    npm install
+    npm run dev          # http://localhost:3000
+
+With no Firebase keys the app runs in **demo mode**: sign in with any display name,
+and saves, reviews and submissions are stored in your browser.
+
+## Connect Firebase
+
+1. Create a Firebase project and add a Web app.
+2. Copy `.env.example` to `.env.local` and fill in the values.
+3. Authentication: enable Google, GitHub and Email/Password, and add your domain to Authorized domains.
+4. Create a Firestore database (production mode). Storage is optional, is only used for logo
+   uploads, and needs the Blaze plan.
+5. Publish the database rules:
+   `npx firebase-tools login`, then
+   `npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID`.
+   Only if you turned on Storage (logo uploads), also deploy `--only storage`.
+6. Sign in once, then run `npm run set-admin -- you@example.com`
+   (needs `FIREBASE_SERVICE_ACCOUNT_KEY` set in that terminal).
+
+## Deploy to Vercel
+
+Import the repository, add the same environment variables (set `NEXT_PUBLIC_SITE_URL`
+to your real domain) and deploy.
+
+## Folders
+
+    src/app          pages, API routes, sitemap, robots, manifest
+    src/components   reusable UI
+    src/data         starter catalog (tools, prompts, workflows)
+    src/lib          types, search, data access, Firebase
+    src/hooks        shared React hooks
+
+How data flows: server pages call `lib/catalog.ts` (seed data merged with Firestore).
+Browser actions call `lib/store.ts` (Firestore, or localStorage in demo mode).
+
+## Before you launch
+
+- Verify every entry in `src/data/tools.ts` (pricing, platforms, launch year) against the vendor's site.
+- Add screenshots, video links, documentation links and tutorials. The fields exist but are empty.
+- Turn on Firebase App Check. Without it, scripts can inflate view counts or spam the newsletter.
+- Add a privacy policy and terms, and a cookie notice if you enable Google Analytics.
+
+## Not included yet
+
+- Sending newsletter emails (addresses are only collected).
+- Sending notifications (the panel shows documents you add to `users/{id}/notifications`).
+- Approving a submission marks it approved; you then add the listing from Admin > Tools.
+  Prompts and workflows are added as documents in the Firestore console.
+- The admin form edits the main fields; edit other fields in the Firestore console.
+- Public profile and admin lists load whole collections. Add pagination as data grows.

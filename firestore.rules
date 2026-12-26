@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function owns(uid) { return signedIn() && request.auth.uid == uid; }
+    function text(v, max) { return v is string && v.size() <= max; }
+    function score(v) { return v is int && v >= 1 && v <= 5; }
+
+    // Public catalog, written by admins only.
+    match /tools/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /prompts/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /workflows/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /testimonials/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Public profiles. Only name, photo and bio are allowed (no email).
+    match /users/{uid} {
+      allow read: if true;
+      allow create, update: if owns(uid)
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'bio'])
+        && text(request.resource.data.name, 80)
+        && text(request.resource.data.get('bio', ''), 200);
+
+      match /bookmarks/{id} { allow read, write: if owns(uid); }
+      match /likes/{id} { allow read, write: if owns(uid); }
+      match /collections/{id} { allow read, write: if owns(uid); }
+      match /following/{id} { allow read, write: if owns(uid); }
+      match /followers/{followerId} { allow read: if true; allow write: if owns(followerId); }
+      match /notifications/{id} { allow read: if owns(uid); allow write: if isAdmin(); }
+    }
+
+    // One review per user per tool: the id must be "<tool>_<uid>".
+    match /reviews/{id} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && id == request.resource.data.toolSlug + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['toolSlug', 'userId', 'userName', 'rating', 'speed', 'quality', 'text', 'createdAt'])
+        && score(request.resource.data.rating) && score(request.resource.data.speed) && score(request.resource.data.quality)
+        && text(request.resource.data.userName, 80) && text(request.resource.data.text, 1000);
+      allow delete: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && text(request.resource.data.userName, 80) && text(request.resource.data.text, 500);
+      allow delete: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    match /submissions/{id} {
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.kind in ['tool', 'prompt', 'workflow', 'report']
+        && text(request.resource.data.title, 100) && text(request.resource.data.url, 300) && text(request.resource.data.details, 3000);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Anyone can subscribe once; only admins can read the list.
+    match /newsletter/{email} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email == email && text(email, 200);
+      allow read, delete: if isAdmin();
+    }
+
+    // View counters: one counter may go up by exactly 1 per write.
+    // Turn on Firebase App Check to make automated inflation harder.
+    match /stats/{id} {
+      allow read: if true;
+      allow create: if id == request.resource.data.slug + '_' + request.resource.data.day
+        && request.resource.data.keys().hasOnly(['slug', 'day', 'views', 'saves', 'visits'])
+        && request.resource.data.keys().size() == 3
+        && request.resource.data.get('views', 0) + request.resource.data.get('saves', 0) + request.resource.data.get('visits', 0) == 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'saves', 'visits'])
+        && request.resource.data.get('views', 0) + request.resource.data.get('saves', 0) + request.resource.data.get('visits', 0)
+           == resource.data.get('views', 0) + resource.data.get('saves', 0) + resource.data.get('visits', 0) + 1;
+    }
+  }
+}

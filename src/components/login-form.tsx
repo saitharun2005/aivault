@@ -1,0 +1,60 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useAuth } from "./providers";
+import { Button, Card } from "./ui";
+import { firebaseEnabled } from "@/lib/firebase";
+
+export function LoginForm() {
+  const auth = useAuth();
+  const router = useRouter();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (auth.user) router.replace("/dashboard");
+  }, [auth.user, router]);
+
+  async function run(action: () => Promise<void> | void) {
+    setError("");
+    try {
+      await action();
+    } catch {
+      setError("Sign-in failed. Check your details, or try another method.");
+    }
+  }
+
+  return (
+    <Card className="mx-auto mt-14 max-w-md p-8">
+      <h1 className="text-3xl font-bold">{mode === "in" ? "Sign in" : "Create account"}</h1>
+      {firebaseEnabled ? (
+        <>
+          <div className="mt-6 grid gap-2">
+            <Button variant="outline" onClick={() => run(() => auth.oauth("google"))}>Continue with Google</Button>
+            <Button variant="outline" onClick={() => run(() => auth.oauth("github"))}>Continue with GitHub</Button>
+          </div>
+          <form className="mt-6 grid gap-3" onSubmit={(e) => {
+            e.preventDefault();
+            const d = new FormData(e.currentTarget);
+            run(() => auth.email(mode, String(d.get("email")), String(d.get("password")), String(d.get("name") ?? "")));
+          }}>
+            {mode === "up" && <input name="name" required maxLength={60} autoComplete="name" aria-label="Name" placeholder="Name" className="field" />}
+            <input name="email" type="email" required autoComplete="email" aria-label="Email" placeholder="Email" className="field" />
+            <input name="password" type="password" required minLength={6} autoComplete={mode === "in" ? "current-password" : "new-password"} aria-label="Password" placeholder="Password" className="field" />
+            <Button type="submit">{mode === "in" ? "Sign in" : "Create account"}</Button>
+          </form>
+          <button className="mt-4 cursor-pointer text-sm text-link underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+            {mode === "in" ? "New here? Create an account" : "Already have an account? Sign in"}
+          </button>
+        </>
+      ) : (
+        <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); auth.demo(String(new FormData(e.currentTarget).get("name"))); }}>
+          <p className="text-sm text-muted">Demo mode: Firebase is not set up, so your data stays in this browser. Add your keys to <code>.env.local</code> for Google, GitHub and email sign-in.</p>
+          <input name="name" required maxLength={60} aria-label="Display name" placeholder="Display name" className="field" />
+          <Button type="submit">Start demo</Button>
+        </form>
+      )}
+      {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
+    </Card>
+  );
+}
