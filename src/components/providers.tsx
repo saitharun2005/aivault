@@ -11,6 +11,7 @@ interface Auth {
   ready: boolean;
   oauth: (provider: "google" | "github") => Promise<void>;
   email: (mode: "in" | "up", email: string, password: string, name: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   demo: (name: string) => void;
   logout: () => Promise<void>;
 }
@@ -77,8 +78,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
       else {
         const cred = await f.createUserWithEmailAndPassword(f.auth, email, password);
         await f.updateProfile(cred.user, { displayName: name });
-        await save("users", cred.user.uid, { name });
+        // Show the new name right away (the sign-in listener ran before it was set).
+        setUser((old) => (old ? { ...old, name } : old));
+        // Not awaited: a slow or refused database write must not fail the sign-up.
+        save("users", cred.user.uid, { name }).catch((e) => console.error("Profile not saved", e));
       }
+    },
+    async resetPassword(email) {
+      const f = await fbAuth();
+      await f.sendPasswordResetEmail(f.auth, email);
     },
     demo(name) {
       const profile = { id: "demo-user", name, isAdmin: true };

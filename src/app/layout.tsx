@@ -1,8 +1,6 @@
-// Poppins for body text (only the weights the app uses), Space Grotesk for headings.
-import "@fontsource/poppins/latin-400.css";
-import "@fontsource/poppins/latin-500.css";
-import "@fontsource/poppins/latin-600.css";
-import "@fontsource-variable/space-grotesk";
+// Bricolage Grotesque for headings, DM Sans for body text.
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/dm-sans";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";

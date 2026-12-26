@@ -10,8 +10,8 @@
     "set-admin": "node scripts/set-admin.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/space-grotesk": "^5",
-    "@fontsource/poppins": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@radix-ui/react-slot": "^1",
     "class-variance-authority": "^0.7",
     "clsx": "^2",

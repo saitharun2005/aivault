@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "./providers";
 import { Button, Card } from "./ui";
+import { authMessage } from "@/lib/auth-errors";
 import { firebaseEnabled } from "@/lib/firebase";
 
 export function LoginForm() {
@@ -10,6 +11,8 @@ export function LoginForm() {
   const router = useRouter();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (auth.user) router.replace("/dashboard");
@@ -17,11 +20,24 @@ export function LoginForm() {
 
   async function run(action: () => Promise<void> | void) {
     setError("");
+    setNotice("");
+    setBusy(true);
     try {
       await action();
-    } catch {
-      setError("Sign-in failed. Check your details, or try another method.");
+    } catch (e) {
+      console.error(e);
+      setError(authMessage(e));
     }
+    setBusy(false);
+  }
+
+  function forgot() {
+    const email = document.querySelector<HTMLInputElement>("input[name=email]")?.value.trim();
+    if (!email) return setError("Type your email above, then select Forgot password.");
+    run(async () => {
+      await auth.resetPassword(email);
+      setNotice("If that email has an account, a reset link is on its way. Check spam too.");
+    });
   }
 
   return (
@@ -41,9 +57,10 @@ export function LoginForm() {
             {mode === "up" && <input name="name" required maxLength={60} autoComplete="name" aria-label="Name" placeholder="Name" className="field" />}
             <input name="email" type="email" required autoComplete="email" aria-label="Email" placeholder="Email" className="field" />
             <input name="password" type="password" required minLength={6} autoComplete={mode === "in" ? "current-password" : "new-password"} aria-label="Password" placeholder="Password" className="field" />
-            <Button type="submit">{mode === "in" ? "Sign in" : "Create account"}</Button>
+            <Button type="submit" disabled={busy}>{busy ? "Please wait" : mode === "in" ? "Sign in" : "Create account"}</Button>
+            {mode === "in" && <button type="button" onClick={forgot} className="cursor-pointer justify-self-end text-sm text-link underline">Forgot password?</button>}
           </form>
-          <button className="mt-4 cursor-pointer text-sm text-link underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+          <button className="mt-4 cursor-pointer text-sm text-link underline" onClick={() => { setMode(mode === "in" ? "up" : "in"); setError(""); setNotice(""); }}>
             {mode === "in" ? "New here? Create an account" : "Already have an account? Sign in"}
           </button>
         </>
@@ -54,6 +71,7 @@ export function LoginForm() {
           <Button type="submit">Start demo</Button>
         </form>
       )}
+      {notice && <p role="status" className="mt-3 text-sm text-muted">{notice}</p>}
       {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
     </Card>
   );

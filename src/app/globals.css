@@ -38,8 +38,8 @@
   --color-warning: #f59e0b;
   --color-error: #ef4444;
   --radius-card: 20px;
-  --font-sans: "Poppins", system-ui, sans-serif;
-  --font-display: "Space Grotesk Variable", "Poppins", sans-serif;
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "DM Sans Variable", sans-serif;
 }
 
 body {
