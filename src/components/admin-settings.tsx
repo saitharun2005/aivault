@@ -82,6 +82,7 @@ export function PagesForm({ settings, onSaved }: { settings: Settings; onSaved: 
         saveSettings({
           home: Object.fromEntries(homeFields.map(([k]) => [k, text(k)])) as Settings["home"],
           footer: Object.fromEntries(footerFields.map(([k]) => [k, text(k)])) as Settings["footer"],
+          legal: { updated: text("legal-updated"), privacy: text("legal-privacy"), terms: text("legal-terms") },
           pages: Object.fromEntries(PAGE_KEYS.map((k) => [k, { title: text(`${k}-title`), intro: text(`${k}-intro`) }])) as Settings["pages"],
         });
       }}
@@ -97,6 +98,13 @@ export function PagesForm({ settings, onSaved }: { settings: Settings; onSaved: 
         {footerFields.map(([key, label]) => (
           <label key={key} className="text-sm">{label}<input name={key} defaultValue={settings.footer[key]} className="field mt-1" /></label>
         ))}
+      </Card>
+      <Card className="grid gap-3">
+        <h2 className="text-lg font-semibold">Privacy and Terms text</h2>
+        <p className="text-xs text-muted">Start a line with ## for a heading or - for a bullet. {"{contact}"} shows your contact email. Change the date when you change the text.</p>
+        <label className="text-sm">Last updated<input name="legal-updated" required defaultValue={settings.legal.updated} className="field mt-1" /></label>
+        <label className="text-sm">Privacy Policy<textarea name="legal-privacy" required rows={14} defaultValue={settings.legal.privacy} className="field mt-1" /></label>
+        <label className="text-sm">Terms of Use<textarea name="legal-terms" required rows={14} defaultValue={settings.legal.terms} className="field mt-1" /></label>
       </Card>
       {PAGE_KEYS.map((key) => (
         <Card key={key} className="grid gap-3">

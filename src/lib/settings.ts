@@ -1,6 +1,8 @@
 // Everything an admin can change about the look and the page text.
 // It is stored in one Firestore document: settings/site.
 
+import { privacyText, termsText } from "@/data/legal";
+
 export const FONTS = {
   modern: { label: "Modern (Plus Jakarta Sans + Inter)", head: "Plus Jakarta Sans Variable", body: "Inter Variable" },
   geometric: { label: "Geometric (Space Grotesk + Inter)", head: "Space Grotesk Variable", body: "Inter Variable" },
@@ -21,7 +23,7 @@ export const PALETTES = [
 export const TEXT_SIZES = { small: 14, normal: 15, large: 16 };
 export const CORNERS = { sharp: 8, soft: 16, round: 24 };
 
-export const PAGE_KEYS = ["tools", "categories", "prompts", "workflows", "compare", "trending", "collections", "blog", "submit", "developers"] as const;
+export const PAGE_KEYS = ["tools", "categories", "prompts", "workflows", "compare", "trending", "collections", "blog", "submit", "developers", "privacy", "terms"] as const;
 export type PageKey = (typeof PAGE_KEYS)[number];
 
 export const defaults = {
@@ -42,6 +44,7 @@ export const defaults = {
     newsletterTitle: "Get new AI tools by email",
     newsletterText: "A short round-up of new listings and prompts.",
   },
+  legal: { updated: "27 December 2026", privacy: privacyText, terms: termsText },
   footer: {
     heading: "Found an AI tool that saves you time?",
     message: "Tell the community. An admin checks every submission before it goes live.",
@@ -59,6 +62,8 @@ export const defaults = {
     blog: { title: "Blog", intro: "Practical notes on using AI tools." },
     submit: { title: "Share with the community", intro: "Submit a tool, prompt or workflow, or report a problem. An admin reviews each one." },
     developers: { title: "Developer API", intro: "Read-only JSON. No key needed." },
+    privacy: { title: "Privacy Policy", intro: "What AIVault stores about you, and why." },
+    terms: { title: "Terms of Use", intro: "The rules for using AIVault." },
   } as Record<PageKey, { title: string; intro: string }>,
 };
 export type Settings = typeof defaults;
@@ -75,7 +80,7 @@ export function withDefaults(data: Partial<Settings> = {}): Settings {
   if (!hex.test(a.accent)) a.accent = defaults.appearance.accent;
   const pages = { ...defaults.pages };
   for (const key of PAGE_KEYS) pages[key] = { ...pages[key], ...data.pages?.[key] };
-  return { appearance: a, home: { ...defaults.home, ...data.home }, footer: { ...defaults.footer, ...data.footer }, pages };
+  return { appearance: a, home: { ...defaults.home, ...data.home }, footer: { ...defaults.footer, ...data.footer }, legal: { ...defaults.legal, ...data.legal }, pages };
 }
 
 /** CSS variables for the chosen look. */

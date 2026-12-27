@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FaGithub } from "react-icons/fa6";
@@ -73,6 +74,9 @@ export function LoginForm() {
           <Button type="submit">Start demo</Button>
         </form>
       )}
+      <p className="mt-4 text-xs text-muted">
+        By continuing you agree to the <Link href="/terms" className="underline">Terms of Use</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.
+      </p>
       {notice && <p role="status" className="mt-3 text-sm text-muted">{notice}</p>}
       {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
     </Card>

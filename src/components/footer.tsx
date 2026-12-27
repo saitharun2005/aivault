@@ -54,7 +54,11 @@ export function Footer({ footer }: { footer: Settings["footer"] }) {
             </nav>
           ))}
         </div>
-        <p className="mt-8 text-xs text-muted">© {new Date().getFullYear()} AIVault. Tool names belong to their owners.</p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 text-xs text-muted">
+          <p>© {new Date().getFullYear()} AIVault. Tool names belong to their owners.</p>
+          <Link href="/privacy" className="inline-block py-2 underline hover:text-fg">Privacy Policy</Link>
+          <Link href="/terms" className="inline-block py-2 underline hover:text-fg">Terms of Use</Link>
+        </div>
       </div>
     </footer>
   );
