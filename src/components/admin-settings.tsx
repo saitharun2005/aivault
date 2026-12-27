@@ -3,25 +3,33 @@
 import { useState } from "react";
 import { useToast } from "./providers";
 import { Button, Card } from "./ui";
+import { publishChange } from "@/lib/publish";
 import { save } from "@/lib/store";
 import { contrastWithWhite, CORNERS, FONTS, PAGE_KEYS, PALETTES, TEXT_SIZES, themeCss, type Settings } from "@/lib/settings";
 
-function useSaveSettings(onSaved: () => Promise<void>) {
+// `busy` disables the button; `status` stays on screen until the next save.
+function useSaveSettings(refresh: () => Promise<string>) {
   const toast = useToast();
-  return async (data: Partial<Settings>) => {
-    try {
-      await save("settings", "site", data);
-      await onSaved();
-      toast("Saved");
-    } catch {
-      toast("Not saved. Check that the new Firestore rules are published.");
-    }
-  };
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
+  async function saveSettings(data: Partial<Settings>) {
+    setBusy(true);
+    setStatus(null);
+    const result = await publishChange(() => save("settings", "site", data), refresh);
+    setStatus(result);
+    setBusy(false);
+    toast(result.ok ? "Saved" : "Not saved");
+  }
+  return { saveSettings, busy, status };
 }
 
-export function AppearanceForm({ settings, onSaved }: { settings: Settings; onSaved: () => Promise<void> }) {
+function Status({ status }: { status: { ok: boolean; message: string } | null }) {
+  return <p role="status" className={`text-sm ${status?.ok === false ? "text-error" : "text-muted"}`}>{status?.message}</p>;
+}
+
+export function AppearanceForm({ settings, onSaved }: { settings: Settings; onSaved: () => Promise<string> }) {
   const [look, setLook] = useState(settings.appearance);
-  const saveSettings = useSaveSettings(onSaved);
+  const { saveSettings, busy, status } = useSaveSettings(onSaved);
   const set = (key: keyof Settings["appearance"], value: string) => setLook((old) => ({ ...old, [key]: value }));
 
   const select = (key: "font" | "textSize" | "corners" | "background", label: string, options: [string, string][]) => (
@@ -53,7 +61,8 @@ export function AppearanceForm({ settings, onSaved }: { settings: Settings; onSa
         {select("background", "Background", [["glow", "Soft glow"], ["plain", "Plain"]])}
       </div>
       {contrastWithWhite(look.primary) < 4.5 && <p role="alert" className="text-sm text-warning">This main colour is light, so white button text will be hard to read. Pick a darker one.</p>}
-      <Button onClick={() => saveSettings({ appearance: look })}>Publish look</Button>
+      <Button disabled={busy} onClick={() => saveSettings({ appearance: look })}>{busy ? "Publishing..." : "Publish look"}</Button>
+      <Status status={status} />
     </Card>
   );
 }
@@ -70,8 +79,8 @@ const homeFields: [keyof Settings["home"], string][] = [
   ["newsletterTitle", "Newsletter title"], ["newsletterText", "Newsletter text"],
 ];
 
-export function PagesForm({ settings, onSaved }: { settings: Settings; onSaved: () => Promise<void> }) {
-  const saveSettings = useSaveSettings(onSaved);
+export function PagesForm({ settings, onSaved }: { settings: Settings; onSaved: () => Promise<string> }) {
+  const { saveSettings, busy, status } = useSaveSettings(onSaved);
   return (
     <form
       className="grid max-w-2xl gap-4"
@@ -113,7 +122,11 @@ export function PagesForm({ settings, onSaved }: { settings: Settings; onSaved: 
           <label className="text-sm">Introduction<textarea name={`${key}-intro`} rows={2} defaultValue={settings.pages[key].intro} className="field mt-1" /></label>
         </Card>
       ))}
-      <Button type="submit" className="sticky bottom-20 justify-self-start md:bottom-4">Publish page text</Button>
+      {/* A solid bar, so the button never sits on top of the text behind it. */}
+      <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-3 rounded-card border border-line bg-solid p-3 shadow-lg md:bottom-4">
+        <Button type="submit" disabled={busy}>{busy ? "Publishing..." : "Publish page text"}</Button>
+        <Status status={status} />
+      </div>
     </form>
   );
 }

@@ -4,6 +4,7 @@ import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PromptCard, ToolCard } from "./cards";
+import { DeleteAccount } from "./delete-account";
 import { useAuth, useToast } from "./providers";
 import { Button, Card, Empty, PageTitle } from "./ui";
 import { useList } from "@/hooks/use-data";
@@ -133,6 +134,7 @@ export function Dashboard({ tools, prompts }: { tools: Tool[]; prompts: Prompt[]
             <Button variant="outline" asChild><Link href={`/u/${user.id}`}>View public profile</Link></Button>
             <Button variant="ghost" onClick={logout}>Sign out</Button>
           </div>
+          <DeleteAccount />
         </Card>
       )}
     </>

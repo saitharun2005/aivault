@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CopyButton, LikeButton, SaveButton, ShareButton } from "@/components/actions";
+import { LikeButton, SaveButton, ShareButton } from "@/components/actions";
+import { PromptFiller } from "@/components/prompt-filler";
 import { Comments } from "@/components/prompt-parts";
-import { Badge, Card, PageTitle } from "@/components/ui";
+import { Badge, PageTitle } from "@/components/ui";
 import { getPrompts, getTool } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -27,9 +28,8 @@ export default async function PromptPage({ params }: Props) {
       <ul className="mb-4 flex flex-wrap gap-2">
         {[prompt.difficulty, `${prompt.minutes} min`, prompt.language, `By ${prompt.author}`, ...prompt.tags].map((x) => <li key={x}><Badge>{x}</Badge></li>)}
       </ul>
-      <Card><pre className="font-sans whitespace-pre-wrap">{prompt.prompt}</pre></Card>
+      <PromptFiller prompt={prompt.prompt} />
       <div className="mt-4 flex flex-wrap gap-2">
-        <CopyButton text={prompt.prompt} />
         <LikeButton slug={prompt.slug} />
         <SaveButton type="prompt" slug={prompt.slug} name={prompt.title} />
         <ShareButton title={prompt.title} />

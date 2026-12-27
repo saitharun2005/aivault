@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Editor, type Field } from "./admin-editor";
 import { AppearanceForm, PagesForm } from "./admin-settings";
+import { Subscribers } from "./subscribers";
 import { useAuth, useToast } from "./providers";
 import { Button, Card, Empty, PageTitle } from "./ui";
 import { useList } from "@/hooks/use-data";
@@ -13,7 +14,7 @@ import { remove, save, type Row } from "@/lib/store";
 import { PLATFORMS, type Category, type Collection, type NewsLink, type Post, type Prompt, type Review, type Submission, type Tool, type Workflow } from "@/lib/types";
 import { isWebUrl } from "@/lib/utils";
 
-const tabs = ["Dashboard", "Appearance", "Pages", "Tools", "Categories", "Prompts", "Workflows", "Collections", "Blog", "News", "Testimonials", "Members", "Reviews", "Submissions", "Reports"] as const;
+const tabs = ["Dashboard", "Appearance", "Pages", "Tools", "Categories", "Prompts", "Workflows", "Collections", "Blog", "News", "Testimonials", "Members", "Subscribers", "Reviews", "Submissions", "Reports"] as const;
 const icons = ["chat", "image", "video", "code", "pen", "zap", "search", "school", "mic", "music", "repeat", "bot", "megaphone", "coins", "health", "scale", "open", "terminal", "phone", "puzzle"];
 const same = (list: string[]) => list.map((x) => [x, x] as [string, string]);
 
@@ -27,6 +28,8 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
   const toast = useToast();
   const router = useRouter();
   const [tab, setTab] = useState<(typeof tabs)[number]>("Dashboard");
+  // A submission being turned into a real listing.
+  const [draft, setDraft] = useState<{ tab: string; id: string; values: Record<string, unknown> } | null>(null);
   const on = Boolean(user?.isAdmin);
   const users = useList<Row>(on ? "users" : null);
   const reviews = useList<Review & { id: string }>(on ? "reviews" : null);
@@ -42,14 +45,18 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
   }
 
   // Ask the server to rebuild pages, then reload the data shown here.
+  // Returns a warning to show, or "" when everything worked.
   async function publish() {
+    let warning = "";
     if (firebaseEnabled) {
       const { auth } = await fbAuth();
       const token = await auth.currentUser?.getIdToken();
       const response = await fetch("/api/revalidate", { method: "POST", headers: { authorization: `Bearer ${token}` } });
-      if (!response.ok) toast("Saved, but the server key is missing, so public pages will not change.");
+      if (response.status === 503) warning = "Saved, but public pages will not change: add FIREBASE_SERVICE_ACCOUNT_KEY in Vercel and redeploy.";
+      else if (!response.ok) warning = `Saved, but the website did not refresh (error ${response.status}). Sign out and in again.`;
     }
     router.refresh();
+    return warning;
   }
 
   const categoryOptions = categories.map((c) => [c.slug, c.name] as [string, string]);
@@ -124,6 +131,24 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
   };
   const editor = editors[tab];
 
+  function addToSite(s: Submission & { id: string }) {
+    const target = s.kind === "prompt" ? "Prompts" : s.kind === "workflow" ? "Workflows" : "Tools";
+    const values =
+      s.kind === "prompt" ? { title: s.title, prompt: s.details, preview: s.details.slice(0, 100) }
+      : s.kind === "workflow" ? { title: s.title, steps: s.details.split("\n").filter(Boolean).map((line) => ({ label: line.slice(0, 60), detail: line })) }
+      : { name: s.title, website: s.url, description: s.details };
+    setDraft({ tab: target, id: s.id, values });
+    setTab(target);
+    window.scrollTo({ top: 0 });
+  }
+
+  async function markPublished() {
+    if (!draft) return;
+    const { id } = draft;
+    setDraft(null);
+    await act(async () => { await save("submissions", id, { status: "approved" }); await submissions.reload(); }, "Published and marked approved");
+  }
+
   const reports = submissions.rows.filter((s) => s.kind === "report");
   const queue = submissions.rows.filter((s) => s.kind !== "report");
   const total = (k: string) => stats.rows.reduce((n, r) => n + Number(r[k] ?? 0), 0);
@@ -134,10 +159,11 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
         <p className="font-medium">{s.title} <span className="text-sm text-muted">({s.kind}, {s.status})</span></p>
         {isWebUrl(s.url) && <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="text-sm break-all text-link underline">{s.url}</a>}
         <p className="my-2 whitespace-pre-wrap text-sm">{s.details}</p>
-        <div className="flex gap-2">
-          {(["approved", "rejected"] as const).map((status) => (
+        <div className="flex flex-wrap gap-2">
+          {s.kind !== "report" && s.status === "pending" && <Button size="sm" onClick={() => addToSite(s)}>Add to site</Button>}
+          {(s.kind === "report" ? ["approved", "rejected"] : ["rejected"]).map((status) => (
             <Button key={status} size="sm" variant="outline" onClick={() => act(async () => { await save("submissions", s.id, { status }); await submissions.reload(); }, `Marked ${status}`)}>
-              {status === "approved" ? "Approve" : "Reject"}
+              {status === "approved" ? "Mark fixed" : "Reject"}
             </Button>
           ))}
         </div>
@@ -158,7 +184,7 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
     <>
       <PageTitle title="Admin">{firebaseEnabled ? "Changes appear on the website as soon as you save." : "Demo mode: changes stay in this browser and do not change public pages."}</PageTitle>
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Admin sections">
-        {tabs.map((t) => <Button key={t} size="sm" variant={t === tab ? "primary" : "outline"} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</Button>)}
+        {tabs.map((t) => <Button key={t} size="sm" variant={t === tab ? "primary" : "outline"} aria-pressed={t === tab} onClick={() => { setDraft(null); setTab(t); }}>{t}</Button>)}
       </div>
 
       {tab === "Dashboard" && (
@@ -166,7 +192,8 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
       )}
       {tab === "Appearance" && <AppearanceForm settings={settings} onSaved={publish} />}
       {tab === "Pages" && <PagesForm settings={settings} onSaved={publish} />}
-      {editor && <Editor key={tab} {...editor} items={editor.items as (Record<string, unknown> & { slug: string })[]} onSaved={publish} />}
+      {draft?.tab === tab && <p className="mb-4 text-sm">Filled from a submission. Check every field, choose the details, then select Add.</p>}
+      {editor && <Editor key={`${tab}-${draft?.id}`} draft={draft?.tab === tab ? draft.values : undefined} onAdded={markPublished} {...editor} items={editor.items as (Record<string, unknown> & { slug: string })[]} onSaved={publish} />}
 
       {tab === "Testimonials" && (
         <div className="max-w-2xl space-y-3">
@@ -188,6 +215,7 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
       )}
       {tab === "Members" && (users.rows.length ? rows(users.rows.map((u) => ({ key: u.id, label: String(u.name), actions: <a className="text-link underline" href={`/u/${u.id}`}>Profile</a> }))) : <Empty>No members yet.</Empty>)}
       {tab === "Reviews" && (reviews.rows.length ? rows(reviews.rows.map((r) => ({ key: r.id, label: `${r.toolSlug}, ${r.rating}/5, ${r.userName}: ${r.text}`, actions: <Button size="sm" variant="ghost" onClick={() => confirm("Delete this review?") && act(async () => { await remove("reviews", r.id); await reviews.reload(); }, "Review deleted")}>Delete</Button> }))) : <Empty>No reviews yet.</Empty>)}
+      {tab === "Subscribers" && <Subscribers />}
       {tab === "Submissions" && moderation(queue)}
       {tab === "Reports" && moderation(reports)}
     </>

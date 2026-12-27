@@ -7,6 +7,7 @@ import { Button, Card, Empty } from "./ui";
 import { slugify } from "@/data/categories";
 import { useList } from "@/hooks/use-data";
 import { fbStorage, firebaseEnabled } from "@/lib/firebase";
+import { publishChange } from "@/lib/publish";
 import { save } from "@/lib/store";
 import { isWebUrl } from "@/lib/utils";
 
@@ -44,27 +45,29 @@ function fromText(text: string, type?: Field["type"]): unknown {
 // Images must be in the project's public folder or in Firebase Storage.
 const okImage = (v: string) => v === "" || v.startsWith("/") || v.startsWith("https://firebasestorage.googleapis.com/");
 
-export function Editor({ name, collection, items, fields, titleKey, onSaved }: {
-  name: string; collection: string; items: Item[]; fields: Field[]; titleKey: string; onSaved: () => Promise<void>;
+export function Editor({ name, collection, items, fields, titleKey, onSaved, draft, onAdded }: {
+  name: string; collection: string; items: Item[]; fields: Field[]; titleKey: string; onSaved: () => Promise<string>;
+  draft?: Record<string, unknown>; // ready-filled values for a new item (from a submission)
+  onAdded?: () => void; // called after that new item is saved
 }) {
   const toast = useToast();
   const [editing, setEditing] = useState<Item | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [filter, setFilter] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
   const stored = useList<{ id: string; hidden?: boolean }>(collection);
   const hidden = stored.rows.filter((r) => r.hidden);
 
   async function write(slug: string, data: Record<string, unknown>, message: string) {
-    try {
-      await save(collection, slug, data);
-      await stored.reload();
-      await onSaved();
-      toast(message);
-      return true;
-    } catch {
-      toast("Not saved. Check that the new Firestore rules are published.");
-      return false;
-    }
+    setBusy(true);
+    setStatus("Saving...");
+    const result = await publishChange(() => save(collection, slug, data), onSaved);
+    setBusy(false);
+    setStatus(result.message);
+    toast(result.ok ? message : "Not saved");
+    if (result.ok) stored.reload().catch(console.error);
+    return result.ok;
   }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -96,6 +99,7 @@ export function Editor({ name, collection, items, fields, titleKey, onSaved }: {
     }
     if (collection === "tools") data.screenshots = (data.screenshots as string[]).filter(okImage);
     if (await write(slug, data, "Saved")) {
+      if (!editing) onAdded?.();
       setEditing(null);
       setFormKey((k) => k + 1);
     }
@@ -110,7 +114,7 @@ export function Editor({ name, collection, items, fields, titleKey, onSaved }: {
         {/* The key resets the inputs when you pick another item. */}
         <form key={`${editing?.slug}-${formKey}`} onSubmit={submit} className="grid gap-3">
           {fields.map((f) => {
-            const value = toText(editing?.[f.key], f.type);
+            const value = toText(editing ? editing[f.key] : draft?.[f.key], f.type);
             const props = { name: f.key, defaultValue: value, required: f.required, className: "field mt-1" };
             if (f.type === "check")
               return <label key={f.key} className="flex items-center gap-2 text-sm"><input type="checkbox" name={f.key} defaultChecked={value === "true"} className="size-4 accent-primary" />{f.label}</label>;
@@ -126,9 +130,10 @@ export function Editor({ name, collection, items, fields, titleKey, onSaved }: {
             );
           })}
           <div className="flex gap-2">
-            <Button type="submit">{editing ? "Save changes" : `Add ${name}`}</Button>
+            <Button type="submit" disabled={busy}>{editing ? "Save changes" : `Add ${name}`}</Button>
             {editing && <Button type="button" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>}
           </div>
+          <p role="status" className="text-sm text-muted">{status}</p>
         </form>
       </Card>
 

@@ -22,7 +22,11 @@ export function Directory({ tools, categories }: { tools: Tool[]; categories: Ca
     platform: params.get("platform") ?? "",
   };
   for (const [key] of toggles) filters[key] = params.get(key) === "1";
+  const sort = params.get("sort") ?? "";
   const results = searchTools(tools, filters);
+  if (sort === "az") results.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "new") results.sort((a, b) => b.launched.localeCompare(a.launched));
+  if (sort === "free") results.sort((a, b) => Number(b.freeTier) - Number(a.freeTier));
 
   function set(key: string, value: string) {
     const next = new URLSearchParams(params);
@@ -57,7 +61,10 @@ export function Directory({ tools, categories }: { tools: Tool[]; categories: Ca
           <option value="">Any platform</option>
           {PLATFORMS.map((p) => <option key={p}>{p}</option>)}
         </select>
-        <fieldset className="flex flex-wrap gap-x-5 gap-y-2 text-sm md:col-span-4">
+        <select className="field" aria-label="Sort by" value={sort} onChange={(e) => set("sort", e.target.value)}>
+          <option value="">Best match</option><option value="az">Name A to Z</option><option value="new">Newest first</option><option value="free">Free tier first</option>
+        </select>
+        <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm md:col-span-3">
           <legend className="sr-only">Features</legend>
           {toggles.map(([key, label]) => (
             <label key={key} className="flex items-center gap-2">

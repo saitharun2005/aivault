@@ -49,7 +49,7 @@ Browser actions call `lib/store.ts` (Firestore, or localStorage in demo mode).
 
 - Sending newsletter emails (addresses are only collected).
 - Sending notifications (the panel shows documents you add to `users/{id}/notifications`).
-- Approving a submission marks it approved; you then add the listing from Admin > Tools.
+- In Admin > Submissions, "Add to site" opens the editor already filled in; saving publishes it.
   Prompts and workflows are added as documents in the Firestore console.
 - Admin > Tools edits every tool field.
 - Public profile and admin lists load whole collections. Add pagination as data grows.
@@ -64,3 +64,8 @@ Browser actions call `lib/store.ts` (Firestore, or localStorage in demo mode).
 
 Saving needs the latest `firestore.rules` published (Firebase console -> Firestore -> Rules).
 Public pages update at once only if `FIREBASE_SERVICE_ACCOUNT_KEY` is set on the server.
+
+## Account deletion and subscribers
+
+- Members delete their account from Dashboard -> Profile and settings. This needs `FIREBASE_SERVICE_ACCOUNT_KEY` on the server.
+- Admin -> Subscribers lists newsletter emails and downloads them as CSV.

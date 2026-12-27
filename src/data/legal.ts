@@ -21,7 +21,7 @@ Your name, photo, bio, followers, reviews and comments are public. Your email ad
 We store your sign-in session, theme choice and recently viewed tools on your device.
 
 ## Your choices
-You can use most of the site without an account. To see, correct or delete your data, or to leave the newsletter, contact us at {contact}.
+You can use most of the site without an account. You can delete your account and its data from your dashboard, under Profile and settings. To see or correct your data, or to leave the newsletter, contact us at {contact}.
 
 ## Changes
 If this policy changes, we update this page and its date.`;
