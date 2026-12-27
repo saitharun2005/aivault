@@ -6,13 +6,15 @@ import { Check, Minus } from "lucide-react";
 import { RecordView, SaveButton, ShareButton, VisitButton } from "@/components/actions";
 import { Grid, PromptCard, ToolCard, ToolIcon } from "@/components/cards";
 import { Reviews } from "@/components/reviews";
-import { Badge, Button, Card, Empty, Section } from "@/components/ui";
+import { Badge, Button, Card, Section } from "@/components/ui";
+import { starterSlugs } from "@/data/tools";
 import { getCategories, getPrompts, getTool, getTools, relatedTools } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  return (await getTools()).map((t) => ({ slug: t.slug }));
+  // Only the starter tools are built ahead of time; the rest are built on first visit.
+  return starterSlugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -38,14 +40,14 @@ export default async function ToolPage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org", "@type": "SoftwareApplication",
     name: tool.name, description: tool.description, url: tool.website,
-    applicationCategory: category?.name, operatingSystem: tool.platforms.join(", "),
-    author: { "@type": "Organization", name: tool.developer },
+    applicationCategory: category?.name, operatingSystem: tool.platforms.join(", ") || undefined,
+    author: tool.developer ? { "@type": "Organization", name: tool.developer } : undefined,
   };
   const facts = [
     ["Developer", tool.developer], ["Launched", tool.launched], ["Pricing", tool.pricing],
     ["Free tier", tool.freeTier ? "Yes" : "No"], ["API", tool.api ? "Available" : "Not listed"],
-    ["Platforms", tool.platforms.join(", ")], ["Privacy", tool.privacy],
-  ];
+    ["Platforms", tool.platforms.join(", ")], ["Licence", tool.license ?? ""], ["Privacy", tool.privacy],
+  ].filter(([, v]) => v);
 
   return (
     <article>
@@ -70,6 +72,11 @@ export default async function ToolPage({ params }: Props) {
         <Button variant="outline" asChild><Link href={`/compare?tools=${[tool, ...alternatives.slice(0, 2)].map((t) => t.slug).join(",")}`}>Compare</Link></Button>
         <Button variant="ghost" asChild><Link href={`/submit?kind=report&title=${encodeURIComponent(`Broken link: ${tool.name}`)}&url=${encodeURIComponent(tool.website)}`}>Report a broken link</Link></Button>
       </div>
+      {tool.unchecked && (
+        <p className="mt-4 rounded-card border border-line p-3 text-sm">
+          Added from a community list. Pricing and details have not been checked yet, so confirm them on the official site.
+        </p>
+      )}
       <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">{tool.tags.map((t) => <li key={t}><Badge>{t}</Badge></li>)}</ul>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-3">
@@ -91,16 +98,18 @@ export default async function ToolPage({ params }: Props) {
         </Card>
       </div>
 
-      <Section title="Screenshots and demo">
-        {tool.videoUrl?.startsWith("https://www.youtube.com/embed/") && (
-          <iframe src={tool.videoUrl} title={`${tool.name} video demo`} loading="lazy" allowFullScreen className="mb-4 aspect-video w-full rounded-card" />
-        )}
-        {tool.screenshots.length ? (
-          <div className="flex snap-x gap-4 overflow-x-auto">
-            {tool.screenshots.map((src, i) => <Image key={src} src={src} alt={`${tool.name} screenshot ${i + 1}`} width={640} height={400} className="snap-start rounded-card" />)}
-          </div>
-        ) : <Empty>No screenshots yet. An admin can add them from the admin panel.</Empty>}
-      </Section>
+      {(tool.screenshots.length > 0 || tool.videoUrl) && (
+        <Section title="Screenshots and demo">
+          {tool.videoUrl?.startsWith("https://www.youtube.com/embed/") && (
+            <iframe src={tool.videoUrl} title={`${tool.name} video demo`} loading="lazy" allowFullScreen className="mb-4 aspect-video w-full rounded-card" />
+          )}
+          {tool.screenshots.length ? (
+            <div className="flex snap-x gap-4 overflow-x-auto">
+              {tool.screenshots.map((src, i) => <Image key={src} src={src} alt={`${tool.name} screenshot ${i + 1}`} width={640} height={400} className="snap-start rounded-card" />)}
+            </div>
+          ) : null}
+        </Section>
+      )}
       {tool.tutorials.length > 0 && (
         <Section title="Tutorials"><ul>{tool.tutorials.map((t) => <li key={t.url}><a href={t.url} className="text-link underline">{t.title}</a></li>)}</ul></Section>
       )}

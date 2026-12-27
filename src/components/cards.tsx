@@ -70,7 +70,7 @@ export function ToolRow({ tool, rank, note }: { tool: Tool; rank: number; note?:
   );
 }
 
-export const Grid = ({ children }: { children: React.ReactNode }) => <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>;
+export const Grid = ({ children }: { children: React.ReactNode }) => <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>;
 
 export function CategoryTile({ category, count }: { category: Category; count: number }) {
   const Icon = icons[category.icon] ?? Briefcase;

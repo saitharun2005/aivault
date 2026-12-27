@@ -7,7 +7,7 @@ import { Testimonials } from "@/components/testimonials";
 import { TrendingToday } from "@/components/trending-today";
 import { RecentAndRecommended } from "@/components/recent";
 import { Card, Section } from "@/components/ui";
-import { getCategories, getCollections, getNews, getPrompts, getSettings, getTools } from "@/lib/catalog";
+import { getCategories, getCollections, getNews, getPrompts, getSettings, getTools, lite } from "@/lib/catalog";
 import { siteUrl } from "@/lib/utils";
 
 const list = (text: string) => text.split(",").map((x) => x.trim()).filter(Boolean);
@@ -17,9 +17,11 @@ export default async function Home() {
     getTools(), getPrompts(), getCategories(), getCollections(), getNews(), getSettings(),
   ]);
   const day = Math.floor(Date.now() / 86_400_000);
-  const discovery = tools[day % tools.length]; // a different tool every day
+  const slim = lite(tools); // smaller copy for the parts that run in the browser
+  const checked = tools.filter((t) => !t.unchecked);
+  const discovery = checked[day % checked.length]; // a different tool every day
   const picks = list(home.featured).flatMap((s) => tools.filter((t) => t.slug === s));
-  const trending = [0, 1, 2, 3, 4, 5].map((i) => tools[(day + i * 5 + 1) % tools.length]);
+  const trending = [0, 1, 2, 3, 4, 5].map((i) => checked[(day + i * 5 + 1) % checked.length]);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "WebSite", name: "AIVault", url: siteUrl,
     potentialAction: { "@type": "SearchAction", target: `${siteUrl}/tools?q={q}`, "query-input": "required name=q" },
@@ -32,7 +34,7 @@ export default async function Home() {
         <div>
           <h1 className="text-3xl leading-[1.15] font-bold sm:text-[2.6rem]">{home.headline}</h1>
           <p className="mt-4 mb-6 max-w-xl text-muted">{home.subtitle}</p>
-          <SearchBox tools={tools} />
+          <SearchBox tools={slim} />
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Popular searches">
             {list(home.popular).map((q) => (
               <li key={q}><Link href={`/tools?q=${encodeURIComponent(q)}`} className="block rounded-full border border-line px-3 py-1 text-sm text-muted hover:border-primary hover:text-fg">{q}</Link></li>
@@ -50,9 +52,9 @@ export default async function Home() {
         </Link>
       </div>
 
-      <TrendingToday tools={tools} picks={trending} />
+      <TrendingToday tools={slim} picks={lite(trending)} />
       <Section title="Featured AI tools" href="/tools"><Grid>{picks.map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid></Section>
-      <RecentAndRecommended tools={tools} />
+      <RecentAndRecommended tools={slim} />
       <Section title="Categories" href="/categories">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5">
           {categories.map((c) => <CategoryTile key={c.slug} category={c} count={tools.filter((t) => t.category === c.slug).length} />)}

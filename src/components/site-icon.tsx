@@ -13,8 +13,13 @@ export function SiteIcon({ website }: { website: string }) {
     if (img.current?.complete) check();
   }, []);
 
-  let host = "";
-  try { host = new URL(website).hostname; } catch { return null; }
+  let url: URL;
+  try { url = new URL(website); } catch { return null; }
+  // For a GitHub project, show the owner's avatar rather than the GitHub logo.
+  const [owner, repo] = url.pathname.split("/").filter(Boolean);
+  const src = url.hostname === "github.com" && repo && owner !== "features"
+    ? `https://github.com/${owner}.png?size=128`
+    : `https://www.google.com/s2/favicons?domain=${encodeURIComponent(url.hostname)}&sz=128`;
   if (state === "none") return null;
 
   return (
@@ -22,7 +27,7 @@ export function SiteIcon({ website }: { website: string }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={img}
-      src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`}
+      src={src}
       alt=""
       loading="lazy"
       referrerPolicy="no-referrer"

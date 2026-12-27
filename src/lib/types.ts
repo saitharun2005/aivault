@@ -20,6 +20,8 @@ export interface Tool {
   api: boolean;
   noLogin: boolean;
   github?: string;
+  license?: string;
+  unchecked?: boolean; // imported from a list, details not yet verified
   docs?: string;
   logoUrl?: string;
   screenshots: string[];
@@ -57,7 +59,7 @@ export interface Workflow {
 }
 
 export interface Collection { slug: string; title: string; summary: string; tools: string[] }
-export interface Post { slug: string; title: string; summary: string; date: string; body: string[] }
+export interface Post { canonical?: string; slug: string; title: string; summary: string; date: string; body: string[] }
 
 export interface Review {
   id: string;

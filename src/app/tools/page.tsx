@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Grid, ToolCard } from "@/components/cards";
 import { Directory } from "@/components/directory";
 import { PageTitle } from "@/components/ui";
-import { getCategories, getTools, getSettings } from "@/lib/catalog";
+import { getCategories, getTools, getSettings, lite } from "@/lib/catalog";
 
 export const metadata: Metadata = { title: "All AI tools", description: "Search and filter AI tools by price, platform and more.", alternates: { canonical: "/tools" } };
 
@@ -22,7 +22,7 @@ export default async function ToolsPage() {
             <Grid>{tools.slice(0, 12).map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid>
           </>
         }
-      ><Directory tools={tools} categories={categories} /></Suspense>
+      ><Directory tools={lite(tools)} categories={categories} /></Suspense>
     </>
   );
 }

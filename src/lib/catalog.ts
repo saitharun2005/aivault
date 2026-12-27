@@ -5,6 +5,7 @@ import { categories as seedCategories } from "@/data/categories";
 import { collections as seedCollections, newsSources, posts as seedPosts, prompts as seedPrompts, workflows as seedWorkflows } from "@/data/content";
 import { tools as seedTools } from "@/data/tools";
 import { adminDb } from "./firebase-admin";
+import { toolGuides } from "./guides";
 import { withDefaults } from "./settings";
 import type { Category, Collection, NewsLink, Post, Prompt, Tool, Workflow } from "./types";
 
@@ -35,7 +36,10 @@ export const getPrompts = cache(() => merged<Prompt>("prompts", seedPrompts, { t
 export const getWorkflows = cache(() => merged<Workflow>("workflows", seedWorkflows, { steps: [] }));
 export const getCategories = cache(() => merged<Category>("categories", seedCategories, { icon: "zap", blurb: "" }));
 export const getCollections = cache(() => merged<Collection>("collections", seedCollections, { tools: [] }));
-export const getPosts = cache(() => merged<Post>("posts", seedPosts, { body: [], date: "" }));
+export const getPosts = cache(async () => {
+  const guides = toolGuides(await getTools(), await getCategories());
+  return merged<Post>("posts", [...seedPosts, ...guides], { body: [], date: "" });
+});
 export const getNews = cache(() => merged<NewsLink>("news", newsSources, {}));
 export const getTool = async (slug: string) => (await getTools()).find((t) => t.slug === slug);
 
@@ -48,6 +52,10 @@ export const getSettings = cache(async () => {
     return withDefaults();
   }
 });
+
+// A smaller copy for components that run in the browser, so pages stay light.
+export const lite = (tools: Tool[]): Tool[] =>
+  tools.map((t) => ({ ...t, pros: [], cons: [], tutorials: [], screenshots: [], privacy: "", languages: "", license: undefined, github: undefined, docs: undefined, videoUrl: undefined }));
 
 // Tools that share a category or tags score higher.
 export function relatedTools(tool: Tool, all: Tool[], limit = 4) {

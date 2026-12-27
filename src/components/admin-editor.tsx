@@ -122,7 +122,7 @@ export function Editor({ name, collection, items, fields, titleKey, onSaved, dra
               <label key={f.key} className="text-sm">
                 {f.label}
                 {f.type === "select" ? <select {...props}>{f.options?.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-                  : ["textarea", "lines", "pairs", "steps"].includes(f.type ?? "") ? <textarea {...props} rows={f.type === "textarea" ? 4 : 3} />
+                  : ["textarea", "lines", "pairs", "steps"].includes(f.type ?? "") ? <textarea {...props} rows={f.key === "body" ? 14 : f.type === "textarea" ? 4 : 3} />
                   : <input {...props} type={f.type === "number" ? "number" : "text"} />}
                 {f.type === "image" && firebaseEnabled && <input type="file" name={`${f.key}-file`} accept="image/png,image/jpeg,image/webp" aria-label={`${f.label} upload`} className="field mt-1" />}
                 {f.help && <span className="mt-1 block text-xs text-muted">{f.help}</span>}

@@ -69,3 +69,7 @@ Public pages update at once only if `FIREBASE_SERVICE_ACCOUNT_KEY` is set on the
 
 - Members delete their account from Dashboard -> Profile and settings. This needs `FIREBASE_SERVICE_ACCOUNT_KEY` on the server.
 - Admin -> Subscribers lists newsletter emails and downloads them as CSV.
+
+## Handbook and imported tools
+
+`/docs` is built from the tool catalogue. Imported tools live in `src/data/more-tools.json` and show "not yet checked". Saving a tool in Admin with the same slug replaces the imported entry.

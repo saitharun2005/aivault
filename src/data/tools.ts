@@ -1,3 +1,4 @@
+import more from "./more-tools.json";
 import type { Platform, Pricing, Tool } from "@/lib/types";
 
 // Starter catalog. Check each entry against the vendor's site before you launch,
@@ -52,7 +53,7 @@ const openCode: Record<string, string> = {
   "stable-diffusion": "https://github.com/Stability-AI/generative-models",
 };
 
-export const tools: Tool[] = rows.map(
+const starter: Tool[] = rows.map(
   ([slug, name, description, website, pricing, category, subcategory, developer, launched, platforms, api, tags, useCases, pro, con]) => ({
     slug, name, description, website, pricing, category, subcategory, developer, launched, useCases,
     freeTier: pricing !== "Paid",
@@ -69,3 +70,14 @@ export const tools: Tool[] = rows.map(
     languages: "See vendor documentation",
   }),
 );
+
+// Added from a community list. Names and links are in place, but pricing and
+// descriptions have not been checked one by one, so each is marked "unchecked".
+// Saving a tool in the admin panel overrides the entry here.
+const added: Tool[] = (more as (Partial<Tool> & { slug: string })[]).map((t) => ({
+  noLogin: false, platforms: [], developer: "", launched: "", screenshots: [], tutorials: [],
+  privacy: "", languages: "", useCases: "", unchecked: true, ...t,
+}) as Tool);
+
+export const starterSlugs = starter.map((t) => t.slug);
+export const tools: Tool[] = [...starter, ...added];

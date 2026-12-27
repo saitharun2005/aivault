@@ -1,7 +1,7 @@
 "use client";
 // Header, mobile tab bar, command palette, shortcuts and notifications.
 import { Command } from "cmdk";
-import { Bell, Compass, Flame, GitCompareArrows, LayoutGrid, Moon, Search, Sparkles, Sun, User, Workflow } from "lucide-react";
+import { Bell, Compass, Flame, GitCompareArrows, BookOpen, LayoutGrid, Moon, Search, Sparkles, Sun, User, Workflow } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -20,6 +20,7 @@ const nav = [
   { href: "/workflows", label: "Workflows", icon: Workflow },
   { href: "/compare", label: "Compare", icon: GitCompareArrows },
   { href: "/trending", label: "Trending", icon: Flame },
+  { href: "/docs", label: "Docs", icon: BookOpen },
 ];
 // Press "g" then a letter to jump.
 const jumps: Record<string, string> = { h: "/", t: "/tools", p: "/prompts", w: "/workflows", c: "/compare", r: "/trending", d: "/dashboard" };

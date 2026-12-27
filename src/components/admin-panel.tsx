@@ -122,7 +122,7 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
       { key: "title", label: "Title", required: true },
       { key: "date", label: "Date (YYYY-MM-DD)" },
       { key: "summary", label: "Summary" },
-      { key: "body", label: "Article, one paragraph per line", type: "lines" },
+      { key: "body", label: "Article, one paragraph per line", type: "lines", help: "## Heading | 1. Tool name: text (shows the tool card) | - bullet | Tip: text | Q: question, then A: answer | [words](https://link)" },
     ] },
     News: { name: "news link", collection: "news", titleKey: "name", items: news, fields: [
       { key: "name", label: "Name", required: true },
