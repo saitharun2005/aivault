@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Bot, Briefcase, Code, Coins, FolderOpen, GraduationCap, HeartPulse, Image as ImageIcon, Megaphone, MessageCircle, Mic, Music, PenLine, Puzzle, Repeat, Scale, Search, Smartphone, Terminal, Video, Zap, Clock } from "lucide-react";
 import { SaveButton } from "./actions";
+import { SiteIcon } from "./site-icon";
 import { Badge, Card } from "./ui";
 import type { Category, Collection, Prompt, Tool, Workflow } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -15,12 +16,19 @@ const icons: Record<string, typeof Bot> = {
 // Dark enough that white letters stay readable on every icon.
 const tints = ["from-[#4f46e5] to-[#6d28d9]", "from-[#0e7490] to-[#4338ca]", "from-[#7c3aed] to-[#a21caf]", "from-[#047857] to-[#0e7490]", "from-[#1e293b] to-[#4f46e5]"];
 
-/** App-store style icon. Uses the uploaded logo, or a lettered tile. */
-export function ToolIcon({ tool, className }: { tool: Pick<Tool, "name" | "logoUrl">; className?: string }) {
+/** App-store style icon: your uploaded logo, else the website's own icon, else two letters. */
+export function ToolIcon({ tool, className }: { tool: Pick<Tool, "name" | "logoUrl" | "website">; className?: string }) {
   const tint = tints[[...tool.name].reduce((n, c) => n + c.charCodeAt(0), 0) % tints.length];
   return (
     <div aria-hidden className={cn("relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-[28%] bg-gradient-to-br font-display text-xl font-bold text-white shadow-md", tint, className)}>
-      {tool.logoUrl ? <Image src={tool.logoUrl} alt="" fill sizes="96px" className="object-cover" /> : tool.name.slice(0, 2)}
+      {tool.logoUrl ? (
+        <Image src={tool.logoUrl} alt="" fill sizes="96px" className="object-cover" />
+      ) : (
+        <>
+          {tool.name.slice(0, 2)}
+          <SiteIcon website={tool.website} />
+        </>
+      )}
     </div>
   );
 }

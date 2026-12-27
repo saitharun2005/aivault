@@ -56,10 +56,10 @@ export const collections: Collection[] = [
 
 // Official news pages. Linking to the source avoids publishing second-hand claims.
 export const newsSources = [
-  { name: "OpenAI news", url: "https://openai.com/news/" },
-  { name: "Anthropic news", url: "https://www.anthropic.com/news" },
-  { name: "Google AI blog", url: "https://blog.google/technology/ai/" },
-  { name: "Hugging Face blog", url: "https://huggingface.co/blog" },
+  { slug: "openai-news", name: "OpenAI news", url: "https://openai.com/news/" },
+  { slug: "anthropic-news", name: "Anthropic news", url: "https://www.anthropic.com/news" },
+  { slug: "google-ai-blog", name: "Google AI blog", url: "https://blog.google/technology/ai/" },
+  { slug: "hugging-face-blog", name: "Hugging Face blog", url: "https://huggingface.co/blog" },
 ];
 
 export const posts: Post[] = [

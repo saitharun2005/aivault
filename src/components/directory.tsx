@@ -4,14 +4,13 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Grid, ToolCard } from "./cards";
 import { Button, Empty } from "./ui";
-import { categories } from "@/data/categories";
 import { searchTools, type Filters } from "@/lib/search";
-import { PLATFORMS, type Tool } from "@/lib/types";
+import { PLATFORMS, type Category, type Tool } from "@/lib/types";
 
 const PAGE = 12;
 const toggles = [["free", "Has free tier"], ["paid", "Has paid plan"], ["open", "Open source"], ["api", "API"], ["nologin", "No login"]] as const;
 
-export function Directory({ tools }: { tools: Tool[] }) {
+export function Directory({ tools, categories }: { tools: Tool[]; categories: Category[] }) {
   const params = useSearchParams();
   const [limit, setLimit] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);

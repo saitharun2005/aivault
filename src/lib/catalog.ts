@@ -1,13 +1,16 @@
 // Server-side data access. Pages only call these functions, so you can change
 // where data comes from without touching the UI.
 import { cache } from "react";
+import { categories as seedCategories } from "@/data/categories";
+import { collections as seedCollections, newsSources, posts as seedPosts, prompts as seedPrompts, workflows as seedWorkflows } from "@/data/content";
 import { tools as seedTools } from "@/data/tools";
-import { prompts as seedPrompts, workflows as seedWorkflows } from "@/data/content";
 import { adminDb } from "./firebase-admin";
-import type { Prompt, Tool, Workflow } from "./types";
+import { withDefaults } from "./settings";
+import type { Category, Collection, NewsLink, Post, Prompt, Tool, Workflow } from "./types";
 
-// Seed data plus anything an admin published to Firestore (same slug overrides seed).
-async function merged<T extends { slug: string }>(name: string, seed: T[]): Promise<T[]> {
+// Seed data plus what the admin saved in Firestore (same slug overrides seed).
+// `blank` fills any field an admin-created document does not have.
+async function merged<T extends { slug: string }>(name: string, seed: T[], blank: Partial<T>): Promise<T[]> {
   const db = adminDb();
   if (!db) return seed;
   try {
@@ -16,7 +19,7 @@ async function merged<T extends { slug: string }>(name: string, seed: T[]): Prom
     snap.forEach((d) => {
       const data = d.data() as T & { hidden?: boolean };
       if (data.hidden) map.delete(d.id);
-      else map.set(d.id, { ...map.get(d.id), ...data, slug: d.id });
+      else map.set(d.id, { ...blank, ...map.get(d.id), ...data, slug: d.id });
     });
     return [...map.values()];
   } catch (error) {
@@ -25,10 +28,26 @@ async function merged<T extends { slug: string }>(name: string, seed: T[]): Prom
   }
 }
 
-export const getTools = cache(() => merged<Tool>("tools", seedTools));
-export const getPrompts = cache(() => merged<Prompt>("prompts", seedPrompts));
-export const getWorkflows = cache(() => merged<Workflow>("workflows", seedWorkflows));
+const blankTool: Partial<Tool> = { name: "", description: "", website: "", pricing: "Freemium", subcategory: "", tags: [], platforms: ["Web"], developer: "", launched: "", screenshots: [], tutorials: [], pros: [], cons: [], privacy: "", languages: "", useCases: "" };
+
+export const getTools = cache(() => merged<Tool>("tools", seedTools, blankTool));
+export const getPrompts = cache(() => merged<Prompt>("prompts", seedPrompts, { tags: [], difficulty: "Beginner", minutes: 5, language: "English", author: "AIVault team" }));
+export const getWorkflows = cache(() => merged<Workflow>("workflows", seedWorkflows, { steps: [] }));
+export const getCategories = cache(() => merged<Category>("categories", seedCategories, { icon: "zap", blurb: "" }));
+export const getCollections = cache(() => merged<Collection>("collections", seedCollections, { tools: [] }));
+export const getPosts = cache(() => merged<Post>("posts", seedPosts, { body: [], date: "" }));
+export const getNews = cache(() => merged<NewsLink>("news", newsSources, {}));
 export const getTool = async (slug: string) => (await getTools()).find((t) => t.slug === slug);
+
+export const getSettings = cache(async () => {
+  try {
+    const doc = await adminDb()?.doc("settings/site").get();
+    return withDefaults(doc?.data());
+  } catch (error) {
+    console.error("Could not read settings, using defaults.", error);
+    return withDefaults();
+  }
+});
 
 // Tools that share a category or tags score higher.
 export function relatedTools(tool: Tool, all: Tool[], limit = 4) {

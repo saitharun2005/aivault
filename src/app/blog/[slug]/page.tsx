@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/ui";
-import { posts } from "@/data/content";
+import { getPosts } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
-export const generateStaticParams = () => posts.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getPosts()).map((p) => ({ slug: p.slug }));
+}
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = posts.find((x) => x.slug === slug);
+  const p = (await getPosts()).find((x) => x.slug === slug);
   return p ? { title: p.title, description: p.summary, alternates: { canonical: `/blog/${p.slug}` } } : {};
 }
 export default async function Post({ params }: Props) {
   const { slug } = await params;
-  const post = posts.find((p) => p.slug === slug);
+  const post = (await getPosts()).find((p) => p.slug === slug);
   if (!post) notFound();
   return (
     <article className="mx-auto max-w-2xl">

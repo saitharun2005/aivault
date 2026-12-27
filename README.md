@@ -51,5 +51,16 @@ Browser actions call `lib/store.ts` (Firestore, or localStorage in demo mode).
 - Sending notifications (the panel shows documents you add to `users/{id}/notifications`).
 - Approving a submission marks it approved; you then add the listing from Admin > Tools.
   Prompts and workflows are added as documents in the Firestore console.
-- The admin form edits the main fields; edit other fields in the Firestore console.
+- Admin > Tools edits every tool field.
 - Public profile and admin lists load whole collections. Add pagination as data grows.
+
+## Editing the site from /admin
+
+| Tab | What you can change |
+| --- | --- |
+| Appearance | Colours, fonts, text size, corners, background |
+| Pages | Home text, every page title and introduction, footer, contact email, social links |
+| Tools, Categories, Prompts, Workflows, Collections, Blog, News | Add, edit, hide, restore |
+
+Saving needs the latest `firestore.rules` published (Firebase console -> Firestore -> Rules).
+Public pages update at once only if `FIREBASE_SERVICE_ACCOUNT_KEY` is set on the server.

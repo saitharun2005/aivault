@@ -9,7 +9,7 @@ const button = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-white hover:shadow-[0_8px_24px_-6px_#4f46e5] hover:scale-[1.03]",
+        primary: "bg-primary text-white hover:shadow-[0_8px_24px_-6px_var(--primary)] hover:scale-[1.03]",
         soft: "bg-primary/10 text-link hover:bg-primary/20",
         ghost: "hover:bg-primary/10",
         outline: "border border-line bg-solid hover:border-primary",
@@ -36,9 +36,9 @@ export function Badge({ className, ...props }: React.ComponentProps<"span">) {
 
 export function Section({ title, href, children }: { title: string; href?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-16">
+    <section className="mt-12">
       <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 className="text-2xl font-semibold">{title}</h2>
+        <h2 className="text-xl font-semibold">{title}</h2>
         {href && <Link href={href} className="text-sm font-medium text-link hover:underline">See all<span className="sr-only"> {title}</span></Link>}
       </div>
       {children}
@@ -48,9 +48,9 @@ export function Section({ title, href, children }: { title: string; href?: strin
 
 export function PageTitle({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <header className="pt-10 pb-8">
-      <h1 className="text-4xl font-bold sm:text-5xl">{title}</h1>
-      {children && <p className="mt-3 max-w-2xl text-lg text-muted">{children}</p>}
+    <header className="pt-8 pb-6">
+      <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+      {children && <p className="mt-2 max-w-2xl text-muted">{children}</p>}
     </header>
   );
 }

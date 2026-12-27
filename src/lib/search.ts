@@ -1,5 +1,4 @@
 // Fast in-memory search used by the header, the directory and the public API.
-import { categories } from "@/data/categories";
 import type { Tool } from "./types";
 
 export interface Filters {
@@ -19,7 +18,7 @@ function score(tool: Tool, q: string): number | null {
   const name = tool.name.toLowerCase();
   if (name.startsWith(q)) return 0;
   if (name.includes(q)) return 1;
-  const category = categories.find((c) => c.slug === tool.category)?.name ?? "";
+  const category = tool.category.replace(/-/g, " ");
   const text = [category, tool.subcategory, tool.description, tool.pricing, tool.useCases, ...tool.tags, ...tool.platforms].join(" ").toLowerCase();
   return q.split(/\s+/).every((word) => text.includes(word) || name.includes(word)) ? 2 : null;
 }

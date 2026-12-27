@@ -1,13 +1,14 @@
 "use client";
 // Header, mobile tab bar, command palette, shortcuts and notifications.
 import { Command } from "cmdk";
-import { Bell, Compass, Flame, GitCompareArrows, LayoutGrid, Moon, Search, Sparkles, Sun, User, Vault, Workflow } from "lucide-react";
+import { Bell, Compass, Flame, GitCompareArrows, LayoutGrid, Moon, Search, Sparkles, Sun, User, Workflow } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./providers";
 import { Button } from "./ui";
+import { Logo } from "./logo";
 import { useList } from "@/hooks/use-data";
 import { firebaseEnabled } from "@/lib/firebase";
 import { readLocal, writeLocal } from "@/lib/store";
@@ -58,8 +59,8 @@ export function Shell({ items }: { items: PaletteItem[] }) {
     <>
       <header className="sticky top-0 z-40 px-3 pt-3">
         <nav aria-label="Main" className="glass mx-auto flex h-14 max-w-6xl items-center gap-1 rounded-full px-3">
-          <Link href="/" className="mr-3 flex items-center gap-2 font-display text-lg font-bold">
-            <Vault className="size-5 text-link" aria-hidden /> AIVault
+          <Link href="/" className="mr-3 flex shrink-0 items-center">
+            <Logo className="h-7 w-auto" />
           </Link>
           {nav.map((n) => (
             <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}

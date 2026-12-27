@@ -2,21 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Grid, ToolCard } from "@/components/cards";
 import { Empty, PageTitle } from "@/components/ui";
-import { categories } from "@/data/categories";
-import { getTools } from "@/lib/catalog";
+import { getCategories, getTools } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
-export const generateStaticParams = () => categories.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getCategories()).map((c) => ({ slug: c.slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const c = categories.find((x) => x.slug === slug);
+  const c = (await getCategories()).find((x) => x.slug === slug);
   return c ? { title: `${c.name} AI tools`, description: c.blurb, alternates: { canonical: `/categories/${c.slug}` } } : {};
 }
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
-  const category = categories.find((c) => c.slug === slug);
+  const category = (await getCategories()).find((c) => c.slug === slug);
   if (!category) notFound();
   const tools = (await getTools()).filter((t) => t.category === category.slug);
   return (

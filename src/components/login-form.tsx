@@ -1,6 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { FaGithub } from "react-icons/fa6";
+import { FcGoogle } from "react-icons/fc";
 import { useAuth } from "./providers";
 import { Button, Card } from "./ui";
 import { authMessage } from "@/lib/auth-errors";
@@ -42,12 +44,12 @@ export function LoginForm() {
 
   return (
     <Card className="mx-auto mt-14 max-w-md p-8">
-      <h1 className="text-3xl font-bold">{mode === "in" ? "Sign in" : "Create account"}</h1>
+      <h1 className="text-2xl font-bold">{mode === "in" ? "Sign in" : "Create account"}</h1>
       {firebaseEnabled ? (
         <>
           <div className="mt-6 grid gap-2">
-            <Button variant="outline" onClick={() => run(() => auth.oauth("google"))}>Continue with Google</Button>
-            <Button variant="outline" onClick={() => run(() => auth.oauth("github"))}>Continue with GitHub</Button>
+            <Button variant="outline" onClick={() => run(() => auth.oauth("google"))}><FcGoogle className="size-5" aria-hidden /> Continue with Google</Button>
+            <Button variant="outline" onClick={() => run(() => auth.oauth("github"))}><FaGithub className="size-5" aria-hidden /> Continue with GitHub</Button>
           </div>
           <form className="mt-6 grid gap-3" onSubmit={(e) => {
             e.preventDefault();

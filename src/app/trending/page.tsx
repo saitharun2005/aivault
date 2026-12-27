@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { TrendingBoard } from "@/components/trending-board";
 import { PageTitle } from "@/components/ui";
-import { getTools } from "@/lib/catalog";
+import { getTools, getSettings } from "@/lib/catalog";
 
 export const metadata: Metadata = { title: "Trending AI tools", alternates: { canonical: "/trending" } };
 
 export default async function Trending() {
+  const page = (await getSettings()).pages.trending;
   return (
     <>
-      <PageTitle title="Trending">Ranked by real activity on AIVault.</PageTitle>
+      <PageTitle title={page.title}>{page.intro}</PageTitle>
       <TrendingBoard tools={await getTools()} />
     </>
   );

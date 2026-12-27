@@ -7,8 +7,7 @@ import { RecordView, SaveButton, ShareButton, VisitButton } from "@/components/a
 import { Grid, PromptCard, ToolCard, ToolIcon } from "@/components/cards";
 import { Reviews } from "@/components/reviews";
 import { Badge, Button, Card, Empty, Section } from "@/components/ui";
-import { categories } from "@/data/categories";
-import { getPrompts, getTool, getTools, relatedTools } from "@/lib/catalog";
+import { getCategories, getPrompts, getTool, getTools, relatedTools } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ToolPage({ params }: Props) {
   const tool = await getTool((await params).slug);
   if (!tool) notFound();
-  const [all, prompts] = await Promise.all([getTools(), getPrompts()]);
+  const [all, prompts, categories] = await Promise.all([getTools(), getPrompts(), getCategories()]);
   const category = categories.find((c) => c.slug === tool.category);
   const related = relatedTools(tool, all, 8);
   const alternatives = related.filter((t) => t.category === tool.category).slice(0, 4);
@@ -56,7 +55,7 @@ export default async function ToolPage({ params }: Props) {
       <header className="flex flex-col gap-6 pt-10 sm:flex-row sm:items-center">
         <ToolIcon tool={tool} className="size-28 text-4xl" />
         <div className="flex-1">
-          <h1 className="text-4xl font-bold">{tool.name}</h1>
+          <h1 className="text-3xl font-bold">{tool.name}</h1>
           <p className="mt-1 text-lg text-muted">{tool.description}</p>
           <p className="mt-2 text-sm">
             <Link href={`/categories/${tool.category}`} className="text-link underline">{category?.name}</Link>
