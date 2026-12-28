@@ -4,15 +4,17 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { ToolIcon } from "./cards";
 import { searchTools } from "@/lib/search";
-import type { Tool } from "@/lib/types";
+import { useTools } from "@/hooks/use-tools";
 
 /** Search with suggestions (an accessible "combobox"). */
-export function SearchBox({ tools }: { tools: Tool[] }) {
+export function SearchBox() {
   const router = useRouter();
   const id = useId();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [wanted, setWanted] = useState(false);
+  const tools = useTools(wanted);
   const hits = q.trim() ? searchTools(tools, { q }).slice(0, 6) : [];
   const expanded = open && hits.length > 0;
 
@@ -40,7 +42,8 @@ export function SearchBox({ tools }: { tools: Tool[] }) {
         aria-controls={id}
         aria-activedescendant={active >= 0 && expanded ? `${id}-${active}` : undefined}
         value={q}
-        onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(-1); }}
+        onFocus={() => setWanted(true)}
+        onChange={(e) => { setWanted(true); setQ(e.target.value); setOpen(true); setActive(-1); }}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={onKeyDown}
         placeholder="Search AI tools"

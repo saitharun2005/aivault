@@ -88,3 +88,10 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; text-wra
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
 }
+
+/* The blog reads like a magazine: a serif used only there. */
+.editorial, h2.editorial, h1.editorial, h3.editorial { font-family: "Newsreader Variable", Georgia, serif; font-weight: 600; letter-spacing: -0.015em; }
+.prose-blog { font-family: "Newsreader Variable", Georgia, serif; font-size: 1.28rem; line-height: 1.7; }
+.prose-blog > p:first-of-type::first-letter { float: left; font-size: 3.6em; line-height: 0.85; padding: 0.06em 0.1em 0 0; font-weight: 600; }
+.nav-progress { transform-origin: left; animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.1, 1) forwards; }
+@keyframes nav-progress { from { transform: scaleX(0.05); } to { transform: scaleX(0.95); } }

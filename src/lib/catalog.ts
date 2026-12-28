@@ -1,11 +1,12 @@
 // Server-side data access. Pages only call these functions, so you can change
 // where data comes from without touching the UI.
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { categories as seedCategories } from "@/data/categories";
-import { collections as seedCollections, newsSources, posts as seedPosts, prompts as seedPrompts, workflows as seedWorkflows } from "@/data/content";
+import { collections as seedCollections, newsSources, prompts as seedPrompts, workflows as seedWorkflows } from "@/data/content";
+import { posts as seedPosts } from "@/data/blog";
 import { tools as seedTools } from "@/data/tools";
 import { adminDb } from "./firebase-admin";
-import { toolGuides } from "./guides";
 import { withDefaults } from "./settings";
 import type { Category, Collection, NewsLink, Post, Prompt, Tool, Workflow } from "./types";
 
@@ -15,10 +16,14 @@ async function merged<T extends { slug: string }>(name: string, seed: T[], blank
   const db = adminDb();
   if (!db) return seed;
   try {
-    const snap = await db.collection(name).get();
+    const docs = await unstable_cache(
+      async () => (await db.collection(name).get()).docs.map((d) => ({ id: d.id, data: JSON.parse(JSON.stringify(d.data())) })),
+      ["collection", name],
+      { revalidate: 300 },
+    )();
     const map = new Map(seed.map((x) => [x.slug, x]));
-    snap.forEach((d) => {
-      const data = d.data() as T & { hidden?: boolean };
+    docs.forEach((d) => {
+      const data = d.data as T & { hidden?: boolean };
       if (data.hidden) map.delete(d.id);
       else map.set(d.id, { ...blank, ...map.get(d.id), ...data, slug: d.id });
     });
@@ -36,10 +41,7 @@ export const getPrompts = cache(() => merged<Prompt>("prompts", seedPrompts, { t
 export const getWorkflows = cache(() => merged<Workflow>("workflows", seedWorkflows, { steps: [] }));
 export const getCategories = cache(() => merged<Category>("categories", seedCategories, { icon: "zap", blurb: "" }));
 export const getCollections = cache(() => merged<Collection>("collections", seedCollections, { tools: [] }));
-export const getPosts = cache(async () => {
-  const guides = toolGuides(await getTools(), await getCategories());
-  return merged<Post>("posts", [...seedPosts, ...guides], { body: [], date: "" });
-});
+export const getPosts = cache(() => merged<Post>("posts", seedPosts, { body: [], date: "" }));
 export const getNews = cache(() => merged<NewsLink>("news", newsSources, {}));
 export const getTool = async (slug: string) => (await getTools()).find((t) => t.slug === slug);
 

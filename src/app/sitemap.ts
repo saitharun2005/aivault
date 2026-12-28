@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...prompts.map((p) => `/prompts/${p.slug}`),
     ...workflows.map((w) => `/workflows/${w.slug}`),
     ...collections.map((c) => `/collections/${c.slug}`),
-    ...posts.filter((p) => !p.canonical).map((p) => `/blog/${p.slug}`),
+    ...posts.map((p) => `/blog/${p.slug}`),
   ];
   return paths.map((path) => ({ url: siteUrl + path }));
 }

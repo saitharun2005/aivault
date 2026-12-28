@@ -79,5 +79,4 @@ const added: Tool[] = (more as (Partial<Tool> & { slug: string })[]).map((t) => 
   privacy: "", languages: "", useCases: "", unchecked: true, ...t,
 }) as Tool);
 
-export const starterSlugs = starter.map((t) => t.slug);
 export const tools: Tool[] = [...starter, ...added];

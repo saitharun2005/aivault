@@ -10,6 +10,7 @@ import { useAuth } from "./providers";
 import { Button } from "./ui";
 import { Logo } from "./logo";
 import { useList } from "@/hooks/use-data";
+import { useTools } from "@/hooks/use-tools";
 import { firebaseEnabled } from "@/lib/firebase";
 import { readLocal, writeLocal } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,8 @@ export function Shell({ items }: { items: PaletteItem[] }) {
   const [mounted, setMounted] = useState(false);
   const [palette, setPalette] = useState(false);
   const lastG = useRef(0);
+  const tools = useTools(palette);
+  const all = [...items, ...tools.map((t) => ({ label: t.name, href: `/tools/${t.slug}`, group: "Tools" }))];
 
   useEffect(() => {
     setMounted(true);
@@ -64,7 +67,7 @@ export function Shell({ items }: { items: PaletteItem[] }) {
             <Logo className="h-7 w-auto" />
           </Link>
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}
+            <Link key={n.href} href={n.href} prefetch={n.href === "/compare" ? false : undefined} aria-current={path.startsWith(n.href) ? "page" : undefined}
               className="hidden rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-300 hover:text-fg aria-[current=page]:bg-primary/10 aria-[current=page]:text-link md:block">
               {n.label}
             </Link>
@@ -98,7 +101,7 @@ export function Shell({ items }: { items: PaletteItem[] }) {
           <Command.Empty className="p-4 text-muted">Nothing matches. Try a shorter word.</Command.Empty>
           {["Pages", "Tools", "Prompts"].map((group) => (
             <Command.Group key={group} heading={group} className="text-sm text-muted [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
-              {items.filter((i) => i.group === group).map((i) => (
+              {all.filter((i) => i.group === group).map((i) => (
                 <Command.Item key={i.href} value={`${i.label} ${i.href}`} onSelect={() => go(i.href)} className="cursor-pointer rounded-xl px-3 py-2 text-fg data-[selected=true]:bg-primary/15">
                   {i.label}
                 </Command.Item>

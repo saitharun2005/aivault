@@ -9,13 +9,15 @@ import { useAuth, useToast } from "./providers";
 import { Button, Card, Empty, PageTitle } from "./ui";
 import { useList } from "@/hooks/use-data";
 import { readLocal, remove, save, writeLocal } from "@/lib/store";
+import { useTools } from "@/hooks/use-tools";
 import type { Prompt, Review, Tool } from "@/lib/types";
 
 const tabs = ["Saved tools", "Saved prompts", "History", "Collections", "Reviews", "Profile and settings"] as const;
 type Saved = { id: string; type: string; slug: string };
 type MyCollection = { id: string; name: string; tools: string[] };
 
-export function Dashboard({ tools, prompts }: { tools: Tool[]; prompts: Prompt[] }) {
+export function Dashboard({ prompts }: { prompts: Prompt[] }) {
+  const tools = useTools(true);
   const { user, ready, logout } = useAuth();
   const toast = useToast();
   const { theme, setTheme } = useTheme();

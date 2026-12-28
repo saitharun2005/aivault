@@ -59,7 +59,7 @@ export interface Workflow {
 }
 
 export interface Collection { slug: string; title: string; summary: string; tools: string[] }
-export interface Post { canonical?: string; slug: string; title: string; summary: string; date: string; body: string[] }
+export interface Post { topic?: string; slug: string; title: string; summary: string; date: string; body: string[] }
 
 export interface Review {
   id: string;

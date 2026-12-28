@@ -22,7 +22,7 @@ export default async function ToolsPage() {
             <Grid>{tools.slice(0, 12).map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid>
           </>
         }
-      ><Directory tools={lite(tools)} categories={categories} /></Suspense>
+      ><Directory first={lite(tools.slice(0, 12))} total={tools.length} categories={categories} /></Suspense>
     </>
   );
 }

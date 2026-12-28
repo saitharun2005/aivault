@@ -1,4 +1,4 @@
-import type { Collection, Post, Prompt, Workflow } from "@/lib/types";
+import type { Collection, Prompt, Workflow } from "@/lib/types";
 
 const p = (
   slug: string, title: string, category: string, tool: string, difficulty: Prompt["difficulty"],
@@ -60,14 +60,4 @@ export const newsSources = [
   { slug: "anthropic-news", name: "Anthropic news", url: "https://www.anthropic.com/news" },
   { slug: "google-ai-blog", name: "Google AI blog", url: "https://blog.google/technology/ai/" },
   { slug: "hugging-face-blog", name: "Hugging Face blog", url: "https://huggingface.co/blog" },
-];
-
-export const posts: Post[] = [
-  { slug: "how-to-choose-an-ai-tool", title: "How to choose an AI tool", date: "2026-12-25", summary: "Five checks before you commit.", body: [
-    "Start with the task, not the tool. Write down what goes in and what should come out.",
-    "Try the free tier with your own real example. Demo prompts are chosen to look good.",
-    "Read the data policy before you paste anything private.",
-    "Check whether you can export your work and leave.",
-    "Compare two or three options side by side, then pick one and use it for a week.",
-  ] },
 ];

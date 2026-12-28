@@ -1,8 +1,8 @@
+import { topicColour, topicName } from "@/lib/topics";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShareButton } from "@/components/actions";
-import { BlogNav } from "@/components/blog-nav";
 import { ReadingBar } from "@/components/reading-bar";
 import { Button } from "@/components/ui";
 import { niceDate, parseArticle, readingMinutes, type Block } from "@/lib/article";
@@ -16,7 +16,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = (await getPosts()).find((x) => x.slug === slug);
-  return p ? { title: p.title, description: p.summary, alternates: { canonical: p.canonical ?? `/blog/${p.slug}` } } : {};
+  return p ? { title: p.title, description: p.summary, alternates: { canonical: `/blog/${p.slug}` } } : {};
 }
 
 // Turns [words](link) into links. Only web links and links inside this site are allowed.
@@ -25,19 +25,14 @@ function Rich({ text }: { text: string }) {
   return <>{parts.map((part, i) => (i % 3 === 0 ? part : i % 3 === 1 ? <a key={i} href={parts[i + 1]} className="text-link underline">{part}</a> : null))}</>;
 }
 
-// Plain headings with a "#" link, the way documentation pages do it.
 function Heading({ id, children }: { id: string; children: React.ReactNode }) {
-  return (
-    <h2 id={id} className="group scroll-mt-24 border-b border-line pt-6 pb-2 text-xl font-semibold">
-      {children} <a href={`#${id}`} aria-label="Link to this section" className="text-muted opacity-0 group-hover:opacity-100 focus:opacity-100">#</a>
-    </h2>
-  );
+  return <h2 id={id} className="editorial scroll-mt-24 pt-6 text-3xl leading-tight">{children}</h2>;
 }
 
 function ArticleBlock({ block }: { block: Block }) {
   if (block.type === "heading") return <Heading id={block.id}>{block.text}</Heading>;
-  if (block.type === "list") return <ul className="list-disc space-y-1.5 pl-5">{block.items.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>;
-  if (block.type === "tip") return <p className="border-l-4 border-primary bg-primary/5 py-2 pl-4"><strong>Note: </strong><Rich text={block.text} /></p>;
+  if (block.type === "list") return <ul className="list-disc space-y-1.5 pl-6 marker:text-muted">{block.items.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>;
+  if (block.type === "tip") return <aside className="my-8 border-y-2 border-fg py-5 text-2xl leading-snug italic"><Rich text={block.text} /></aside>;
   if (block.type === "text") return <p><Rich text={block.text} /></p>;
 
   // A numbered entry: heading, text, then the facts AIVault has about the tool.
@@ -66,34 +61,27 @@ export default async function Post({ params }: Props) {
   if (!post) notFound();
 
   const { blocks, faqs } = parseArticle(post.body, tools);
-  const contents = blocks.flatMap((b) => (b.type === "heading" ? [{ id: b.id, label: b.text }] : b.type === "entry" ? [{ id: b.id, label: b.title }] : []));
   const compared = blocks.flatMap((b) => (b.type === "entry" && b.tool ? [b.tool] : []));
-  // Newest first, so "previous" and "next" follow the sidebar.
-  const ordered = [...posts].sort((x, y) => y.date.localeCompare(x.date));
-  const at = ordered.findIndex((p) => p.slug === slug);
-  const previous = ordered[at - 1];
-  const next = ordered[at + 1];
+  // Suggest the same topic first, then the newest.
+  const more = posts.filter((p) => p.slug !== slug)
+    .sort((x, y) => Number(y.topic === post.topic) - Number(x.topic === post.topic) || y.date.localeCompare(x.date))
+    .slice(0, 3);
   const url = `${siteUrl}/blog/${post.slug}`;
   const jsonLd = { "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.summary, datePublished: post.date, url };
   const share = encodeURIComponent(url);
 
-  const toc = contents.length > 1 && (
-    <ul className="border-l border-line text-sm">{contents.map((c) => <li key={c.id}><a href={`#${c.id}`} className="block py-1 pl-3 text-muted hover:text-fg">{c.label}</a></li>)}</ul>
-  );
-
   return (
-    <div className="grid grid-cols-1 items-start gap-8 pt-8 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_13rem]">
+    <article className="pt-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ReadingBar />
-      <aside className="sticky top-24 hidden max-h-[calc(100vh-7rem)] overflow-y-auto lg:block"><BlogNav posts={ordered} current={slug} /></aside>
+      <header className="rounded-card px-6 py-12 text-center text-white sm:py-20" style={{ background: topicColour(post.topic) }}>
+        <p className="text-sm">{topicName(post.topic)}</p>
+        <h1 className="editorial mx-auto mt-4 max-w-3xl text-4xl leading-[1.08] sm:text-6xl">{post.title}</h1>
+        <p className="mx-auto mt-5 max-w-xl text-lg">{post.summary}</p>
+        <p className="mt-6 text-sm">{niceDate(post.date)}, {readingMinutes(post.body)} min read</p>
+      </header>
 
-      <article className="min-w-0 max-w-2xl space-y-4 leading-7">
-        <p className="text-sm text-muted"><Link href="/blog" className="underline">Blog</Link> / {post.title}</p>
-        <h1 className="text-3xl font-bold">{post.title}</h1>
-        <p className="text-muted">{post.summary}</p>
-        <p className="border-b border-line pb-4 text-sm text-muted">Last updated {niceDate(post.date)}. {readingMinutes(post.body)} min read.</p>
-        {toc && <details className="border border-line p-3 xl:hidden"><summary className="cursor-pointer font-semibold">On this page</summary><div className="mt-2">{toc}</div></details>}
-
+      <div className="prose-blog mx-auto mt-10 max-w-[40rem] space-y-5">
         {blocks.map((b, i) => <ArticleBlock key={i} block={b} />)}
 
         {compared.length > 1 && (
@@ -121,22 +109,28 @@ export default async function Post({ params }: Props) {
           </>
         )}
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-6 font-sans text-base">
           <span className="mr-1 text-sm font-semibold">Share</span>
           <Button size="sm" variant="outline" asChild><a href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></Button>
           <Button size="sm" variant="outline" asChild><a href={`https://www.linkedin.com/sharing/share-offsite/?url=${share}`} target="_blank" rel="noopener noreferrer">LinkedIn</a></Button>
           <ShareButton title={post.title} />
         </div>
 
-        {(previous || next) && (
-          <nav aria-label="More articles" className="flex justify-between gap-4 text-sm">
-            <span>{previous && <Link href={`/blog/${previous.slug}`} className="text-link underline">Previous: {previous.title}</Link>}</span>
-            <span className="text-right">{next && <Link href={`/blog/${next.slug}`} className="text-link underline">Next: {next.title}</Link>}</span>
-          </nav>
-        )}
-      </article>
+      </div>
 
-      <aside className="sticky top-24 hidden max-h-[calc(100vh-7rem)] overflow-y-auto xl:block">{toc && <><p className="mb-2 text-sm font-semibold">On this page</p>{toc}</>}</aside>
-    </div>
+      {more.length > 0 && (
+        <section className="mt-16">
+          <h2 className="editorial mb-4 text-3xl">Read next</h2>
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {more.map((p) => (
+              <li key={p.slug} className="lift relative rounded-card border border-line border-t-[6px] bg-solid p-5" style={{ borderTopColor: topicColour(p.topic) }}>
+                <p className="text-sm text-muted">{topicName(p.topic)}</p>
+                <h3 className="editorial mt-1 text-xl leading-snug"><Link href={`/blog/${p.slug}`} className="after:absolute after:inset-0">{p.title}</Link></h3>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </article>
   );
 }

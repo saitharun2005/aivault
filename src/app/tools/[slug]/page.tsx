@@ -7,14 +7,13 @@ import { RecordView, SaveButton, ShareButton, VisitButton } from "@/components/a
 import { Grid, PromptCard, ToolCard, ToolIcon } from "@/components/cards";
 import { Reviews } from "@/components/reviews";
 import { Badge, Button, Card, Section } from "@/components/ui";
-import { starterSlugs } from "@/data/tools";
 import { getCategories, getPrompts, getTool, getTools, relatedTools } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  // Only the starter tools are built ahead of time; the rest are built on first visit.
-  return starterSlugs.map((slug) => ({ slug }));
+  // Every tool page is built ahead of time, so it opens at once.
+  return (await getTools()).map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

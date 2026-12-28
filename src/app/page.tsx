@@ -17,7 +17,6 @@ export default async function Home() {
     getTools(), getPrompts(), getCategories(), getCollections(), getNews(), getSettings(),
   ]);
   const day = Math.floor(Date.now() / 86_400_000);
-  const slim = lite(tools); // smaller copy for the parts that run in the browser
   const checked = tools.filter((t) => !t.unchecked);
   const discovery = checked[day % checked.length]; // a different tool every day
   const picks = list(home.featured).flatMap((s) => tools.filter((t) => t.slug === s));
@@ -34,7 +33,7 @@ export default async function Home() {
         <div>
           <h1 className="text-3xl leading-[1.15] font-bold sm:text-[2.6rem]">{home.headline}</h1>
           <p className="mt-4 mb-6 max-w-xl text-muted">{home.subtitle}</p>
-          <SearchBox tools={slim} />
+          <SearchBox />
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Popular searches">
             {list(home.popular).map((q) => (
               <li key={q}><Link href={`/tools?q=${encodeURIComponent(q)}`} className="block rounded-full border border-line px-3 py-1 text-sm text-muted hover:border-primary hover:text-fg">{q}</Link></li>
@@ -52,9 +51,9 @@ export default async function Home() {
         </Link>
       </div>
 
-      <TrendingToday tools={slim} picks={lite(trending)} />
+      <TrendingToday picks={lite(trending)} />
       <Section title="Featured AI tools" href="/tools"><Grid>{picks.map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid></Section>
-      <RecentAndRecommended tools={slim} />
+      <RecentAndRecommended />
       <Section title="Categories" href="/categories">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5">
           {categories.map((c) => <CategoryTile key={c.slug} category={c} count={tools.filter((t) => t.category === c.slug).length} />)}

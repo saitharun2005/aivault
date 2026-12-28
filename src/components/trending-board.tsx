@@ -3,13 +3,14 @@ import { useState } from "react";
 import { ToolRow } from "./cards";
 import { Button, Card, Empty } from "./ui";
 import { useList } from "@/hooks/use-data";
-import type { Tool } from "@/lib/types";
+import { useTools } from "@/hooks/use-tools";
 
 const periods = { Daily: 1, Weekly: 7, Monthly: 30 } as const;
 const metrics = { "Most viewed": "views", "Most saved": "saves", "Most downloaded": "visits" } as const;
 type Stat = { id: string; slug: string; day: string; views?: number; saves?: number; visits?: number };
 
-export function TrendingBoard({ tools }: { tools: Tool[] }) {
+export function TrendingBoard() {
+  const tools = useTools(true);
   const [period, setPeriod] = useState<keyof typeof periods>("Weekly");
   const [metric, setMetric] = useState<keyof typeof metrics>("Most viewed");
   const { rows, loading } = useList<Stat>("stats");

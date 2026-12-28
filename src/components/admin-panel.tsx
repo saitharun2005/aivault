@@ -120,6 +120,7 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
     ] },
     Blog: { name: "post", collection: "posts", titleKey: "title", items: posts, fields: [
       { key: "title", label: "Title", required: true },
+      { key: "topic", label: "Topic (Prompting, Students, Safety, Creators or Buying)", type: "text" },
       { key: "date", label: "Date (YYYY-MM-DD)" },
       { key: "summary", label: "Summary" },
       { key: "body", label: "Article, one paragraph per line", type: "lines", help: "## Heading | 1. Tool name: text (shows the tool card) | - bullet | Tip: text | Q: question, then A: answer | [words](https://link)" },

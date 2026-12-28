@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { Grid, ToolCard } from "./cards";
 import { Section } from "./ui";
 import { readLocal } from "@/lib/store";
-import type { Tool } from "@/lib/types";
+import { useTools } from "@/hooks/use-tools";
 
 /** "Recently viewed" and simple recommendations from what you looked at. */
-export function RecentAndRecommended({ tools }: { tools: Tool[] }) {
+export function RecentAndRecommended() {
   const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => setRecent(readLocal<string[]>("recent", [])), []);
+  const tools = useTools(recent.length > 0);
 
   const seen = recent.flatMap((slug) => tools.filter((t) => t.slug === slug));
   if (!seen.length) return null;

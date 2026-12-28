@@ -4,14 +4,28 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Grid, ToolCard } from "./cards";
 import { Button, Empty } from "./ui";
+import { useTools } from "@/hooks/use-tools";
 import { searchTools, type Filters } from "@/lib/search";
 import { PLATFORMS, type Category, type Tool } from "@/lib/types";
 
 const PAGE = 12;
 const toggles = [["free", "Has free tier"], ["paid", "Has paid plan"], ["open", "Open source"], ["api", "API"], ["nologin", "No login"]] as const;
 
-export function Directory({ tools, categories }: { tools: Tool[]; categories: Category[] }) {
+// `first` comes with the page; the full list loads just after.
+export function Directory({ first, total, categories }: { first: Tool[]; total: number; categories: Category[] }) {
   const params = useSearchParams();
+  // Load everything when the visitor filters, or once the page has settled.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const go = () => setSettled(true);
+    const timer = setTimeout(go, 2500);
+    const events = ["scroll", "pointerdown", "keydown"];
+    events.forEach((e) => addEventListener(e, go, { once: true, passive: true }));
+    return () => { clearTimeout(timer); events.forEach((e) => removeEventListener(e, go)); };
+  }, []);
+  const full = useTools(settled || params.size > 0);
+  const ready = full.length > 0;
+  const tools = ready ? full : first;
   const [limit, setLimit] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);
 
@@ -24,6 +38,8 @@ export function Directory({ tools, categories }: { tools: Tool[]; categories: Ca
   for (const [key] of toggles) filters[key] = params.get(key) === "1";
   const sort = params.get("sort") ?? "";
   const results = searchTools(tools, filters);
+  const filtering = Object.values(filters).some(Boolean) || sort !== "";
+  const count = ready ? results.length : total;
   if (sort === "az") results.sort((a, b) => a.name.localeCompare(b.name));
   if (sort === "new") results.sort((a, b) => b.launched.localeCompare(a.launched));
   if (sort === "free") results.sort((a, b) => Number(b.freeTier) - Number(a.freeTier));
@@ -74,9 +90,9 @@ export function Directory({ tools, categories }: { tools: Tool[]; categories: Ca
           ))}
         </fieldset>
       </div>
-      <p className="mb-4 text-sm text-muted" role="status">{results.length} {results.length === 1 ? "tool" : "tools"}</p>
+      <p className="mb-4 text-sm text-muted" role="status">{!ready && filtering ? "Searching all tools" : `${count} ${count === 1 ? "tool" : "tools"}`}</p>
       <h2 className="sr-only">Results</h2>
-      {results.length ? (
+      {!ready && filtering ? null : results.length ? (
         <Grid>{results.slice(0, limit).map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid>
       ) : (
         <Empty>No tools match these filters. Remove one, or <a href="/submit" className="text-link underline">submit a tool</a>.</Empty>

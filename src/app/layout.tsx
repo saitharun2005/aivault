@@ -2,10 +2,12 @@ import "./fonts.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { BackButton } from "@/components/back-button";
+import { NavProgress } from "@/components/nav-progress";
 import { Footer } from "@/components/footer";
 import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
-import { getPrompts, getSettings, getTools } from "@/lib/catalog";
+import { getPrompts, getSettings } from "@/lib/catalog";
 import { themeCss } from "@/lib/settings";
 import { siteUrl } from "@/lib/utils";
 
@@ -20,11 +22,10 @@ export const viewport: Viewport = { themeColor: "#0f172a" };
 export const revalidate = 300; // refresh cached pages every 5 minutes
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [tools, prompts, settings] = await Promise.all([getTools(), getPrompts(), getSettings()]);
+  const [prompts, settings] = await Promise.all([getPrompts(), getSettings()]);
   const items = [
     ...["Home:/", "Tools:/tools", "Categories:/categories", "Prompts:/prompts", "Workflows:/workflows", "Compare:/compare", "Trending:/trending", "Collections:/collections", "Submit:/submit", "Dashboard:/dashboard", "Blog:/blog", "Handbook:/docs"]
       .map((s) => ({ label: s.split(":")[0], href: s.split(":")[1], group: "Pages" })),
-    ...tools.map((t) => ({ label: t.name, href: `/tools/${t.slug}`, group: "Tools" })),
     ...prompts.map((p) => ({ label: p.title, href: `/prompts/${p.slug}`, group: "Prompts" })),
   ];
   const ga = process.env.NEXT_PUBLIC_GA_ID;
@@ -36,8 +37,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <style dangerouslySetInnerHTML={{ __html: themeCss(settings.appearance) }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[70] focus:bg-solid focus:p-3">Skip to content</a>
         <Providers>
+          <NavProgress />
           <Shell items={items} />
-          <main id="main" className="mx-auto max-w-6xl px-4 pb-16">{children}</main>
+          <main id="main" className="mx-auto max-w-6xl px-4 pb-16"><BackButton />{children}</main>
           <Footer footer={settings.footer} />
         </Providers>
         {/^G-[A-Z0-9]+$/.test(ga ?? "") && (
