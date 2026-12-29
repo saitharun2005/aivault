@@ -6,7 +6,7 @@ import { getTools } from "@/lib/catalog";
 export const revalidate = 300;
 
 export async function GET() {
-  const tools = (await getTools()).map(({ slug, name, description, category, subcategory, tags, website, logoUrl, pricing, freeTier, platforms, useCases, launched, api, noLogin }) =>
-    ({ slug, name, description, category, subcategory, tags, website, logoUrl, pricing, freeTier, platforms, useCases, launched, api, noLogin }));
+  const tools = (await getTools()).map(({ slug, name, description, category, subcategory, tags, website, logoUrl, pricing, freeTier, platforms, useCases, launched, api, noLogin, checkedOn }) =>
+    ({ slug, name, description, category, subcategory, tags, website, logoUrl, pricing, freeTier, platforms, useCases, launched, api, noLogin, checkedOn }));
   return NextResponse.json(tools);
 }

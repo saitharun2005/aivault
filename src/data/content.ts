@@ -48,6 +48,11 @@ export const workflows: Workflow[] = [
 ];
 
 export const collections: Collection[] = [
+  { slug: "exam-prep", title: "Exam prep kit", summary: "Turn notes into explanations and practice questions.", tools: ["notebooklm", "chatgpt", "claude", "perplexity"] },
+  { slug: "resume-interview", title: "Resume and interview kit", summary: "Write the resume, then practise saying it.", tools: ["kickresume", "teal", "rezi", "yoodli", "grammarly"] },
+  { slug: "final-year-project", title: "Final-year project kit", summary: "Read papers, plan the work and build it.", tools: ["perplexity", "consensus", "scispace", "github-copilot", "cursor"] },
+  { slug: "office-writing", title: "Office writing kit", summary: "Emails, notes and slides for your first job.", tools: ["grammarly", "chatgpt", "gemini", "gamma", "otter"] },
+  { slug: "coding-starter", title: "Coding kit", summary: "Write, debug and ship your first projects.", tools: ["github-copilot", "cursor", "claude", "replit-agent", "v0-by-vercel"] },
   { slug: "student-kit", title: "Student kit", summary: "Study, research and write with less friction.", tools: ["notebooklm", "perplexity", "quillbot", "chatgpt"] },
   { slug: "creator-studio", title: "Creator studio", summary: "Script, voice, visuals and editing.", tools: ["claude", "elevenlabs", "kling", "capcut", "suno"] },
   { slug: "developer-desk", title: "Developer desk", summary: "Daily tools for building software.", tools: ["cursor", "github-copilot", "ollama", "hugging-face", "langchain"] },

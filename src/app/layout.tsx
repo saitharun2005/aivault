@@ -24,7 +24,7 @@ export const revalidate = 300; // refresh cached pages every 5 minutes
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [prompts, settings] = await Promise.all([getPrompts(), getSettings()]);
   const items = [
-    ...["Home:/", "Tools:/tools", "Categories:/categories", "Prompts:/prompts", "Workflows:/workflows", "Compare:/compare", "Trending:/trending", "Collections:/collections", "Submit:/submit", "Dashboard:/dashboard", "Blog:/blog", "Handbook:/docs"]
+    ...["Home:/", "Tools:/tools", "Categories:/categories", "Kits:/collections", "Prompts:/prompts", "Learn:/learn", "Workflows:/workflows", "Compare:/compare", "Submit:/submit", "Dashboard:/dashboard", "Blog:/blog", "Handbook:/docs"]
       .map((s) => ({ label: s.split(":")[0], href: s.split(":")[1], group: "Pages" })),
     ...prompts.map((p) => ({ label: p.title, href: `/prompts/${p.slug}`, group: "Prompts" })),
   ];

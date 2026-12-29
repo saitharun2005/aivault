@@ -1,7 +1,7 @@
 "use client";
 // Header, mobile tab bar, command palette, shortcuts and notifications.
 import { Command } from "cmdk";
-import { Bell, Compass, Flame, GitCompareArrows, BookOpen, LayoutGrid, Moon, Search, Sparkles, Sun, User, Workflow } from "lucide-react";
+import { Bell, BookOpen, Compass, LayoutGrid, Moon, Package, Search, Sparkles, Sun, User } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -16,13 +16,12 @@ import { readLocal, writeLocal } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const nav = [
-  { href: "/tools", label: "Tools", icon: LayoutGrid },
-  { href: "/prompts", label: "Prompts", icon: Sparkles },
-  { href: "/workflows", label: "Workflows", icon: Workflow },
-  { href: "/compare", label: "Compare", icon: GitCompareArrows },
-  { href: "/trending", label: "Trending", icon: Flame },
-  { href: "/docs", label: "Docs", icon: BookOpen },
+  { href: "/tools", label: "Tools", icon: LayoutGrid, also: [] as string[] },
+  { href: "/collections", label: "Kits", icon: Package, also: [] },
+  { href: "/prompts", label: "Prompts", icon: Sparkles, also: ["/workflows"] },
+  { href: "/learn", label: "Learn", icon: BookOpen, also: ["/docs", "/blog"] },
 ];
+const inSection = (path: string, n: (typeof nav)[number]) => [n.href, ...n.also].some((p) => path.startsWith(p));
 // Press "g" then a letter to jump.
 const jumps: Record<string, string> = { h: "/", t: "/tools", p: "/prompts", w: "/workflows", c: "/compare", r: "/trending", d: "/dashboard" };
 
@@ -67,7 +66,7 @@ export function Shell({ items }: { items: PaletteItem[] }) {
             <Logo className="h-7 w-auto" />
           </Link>
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} prefetch={n.href === "/compare" ? false : undefined} aria-current={path.startsWith(n.href) ? "page" : undefined}
+            <Link key={n.href} href={n.href} aria-current={inSection(path, n) ? "page" : undefined}
               className="hidden rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-300 hover:text-fg aria-[current=page]:bg-primary/10 aria-[current=page]:text-link md:block">
               {n.label}
             </Link>
@@ -86,7 +85,7 @@ export function Shell({ items }: { items: PaletteItem[] }) {
       </header>
 
       <nav aria-label="Sections" className="glass fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full py-2 md:hidden">
-        {[{ href: "/", label: "Home", icon: Compass }, nav[0], nav[1], nav[4], { href: "/dashboard", label: "Me", icon: User }].map((n) => (
+        {[{ href: "/", label: "Home", icon: Compass }, nav[0], nav[1], nav[2], { href: "/dashboard", label: "Me", icon: User }].map((n) => (
           <Link key={n.href} href={n.href} className={cn("flex flex-col items-center px-2 text-xs", path === n.href ? "text-link" : "text-muted")}>
             <n.icon className="size-5" aria-hidden /> {n.label}
           </Link>

@@ -36,6 +36,8 @@ export const defaults = {
     accent: "#06b6d4",
   },
   home: {
+    question: "What do you need to get done?",
+    questionHint: "Pick a task or search. You get a few good tools and how to use them.",
     headline: "Discover the Best AI Tools in One Place",
     subtitle: "Explore AI tools, prompts, workflows, models and resources curated for developers, creators, businesses, students and professionals.",
     popular: "coding, video, research, voiceover, open source, automation",
@@ -58,7 +60,7 @@ export const defaults = {
     workflows: { title: "Workflows", intro: "Chains of tools that get one job done." },
     compare: { title: "Compare tools", intro: "Put up to four side by side. Speed and quality come from member reviews." },
     trending: { title: "Trending", intro: "Ranked by real activity on AIVault." },
-    collections: { title: "Collections", intro: "Sets of tools chosen for one kind of person or job." },
+    collections: { title: "Starter kits", intro: "A few tools that work together, chosen for one job." },
     blog: { title: "Blog", intro: "Practical notes on using AI tools." },
     submit: { title: "Share with the community", intro: "Submit a tool, prompt or workflow, or report a problem. An admin reviews each one." },
     developers: { title: "Developer API", intro: "Read-only JSON. No key needed." },

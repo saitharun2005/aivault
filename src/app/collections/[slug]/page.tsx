@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Grid, ToolCard } from "@/components/cards";
 import { PageTitle } from "@/components/ui";
+import { WhatsAppShare } from "@/components/whatsapp";
 import { getCollections, getTools } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,6 +23,7 @@ export default async function CollectionPage({ params }: Props) {
   return (
     <>
       <PageTitle title={collection.title}>{collection.summary}</PageTitle>
+      <div className="mb-6"><WhatsAppShare text={`${collection.title}: ${collection.summary}`} path={`/collections/${collection.slug}`} /></div>
       <Grid>{collection.tools.flatMap((s) => tools.filter((t) => t.slug === s)).map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid>
     </>
   );

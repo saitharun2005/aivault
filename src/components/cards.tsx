@@ -5,7 +5,7 @@ import { SaveButton } from "./actions";
 import { SiteIcon } from "./site-icon";
 import { Badge, Card } from "./ui";
 import type { Category, Collection, Prompt, Tool, Workflow } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, shortDate } from "@/lib/utils";
 
 const icons: Record<string, typeof Bot> = {
   chat: MessageCircle, image: ImageIcon, video: Video, code: Code, pen: PenLine, zap: Zap, search: Search, school: GraduationCap,
@@ -47,6 +47,7 @@ export function ToolCard({ tool }: { tool: Tool }) {
         </div>
       </div>
       <p className="line-clamp-2 flex-1 text-sm text-muted">{tool.description}</p>
+      {tool.checkedOn && <p className="text-xs text-link">Free plan checked {shortDate(tool.checkedOn)}</p>}
       <div className="flex items-center justify-between">
         <Badge>{tool.pricing}</Badge>
         <div className="relative z-10"><SaveButton type="tool" slug={tool.slug} name={tool.name} compact /></div>

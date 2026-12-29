@@ -1,4 +1,5 @@
 import more from "./more-tools.json";
+import { checked } from "./checked";
 import type { Platform, Pricing, Tool } from "@/lib/types";
 
 // Starter catalog. Check each entry against the vendor's site before you launch,
@@ -79,4 +80,6 @@ const added: Tool[] = (more as (Partial<Tool> & { slug: string })[]).map((t) => 
   privacy: "", languages: "", useCases: "", unchecked: true, ...t,
 }) as Tool);
 
-export const tools: Tool[] = [...starter, ...added];
+const all: Tool[] = [...starter, ...added];
+
+export const tools: Tool[] = all.map((t) => ({ ...t, ...checked[t.slug] }));

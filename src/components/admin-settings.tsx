@@ -74,8 +74,7 @@ const footerFields: [keyof Settings["footer"], string][] = [
 ];
 
 const homeFields: [keyof Settings["home"], string][] = [
-  ["headline", "Headline"], ["subtitle", "Text under the headline"], ["popular", "Popular searches (comma separated)"],
-  ["featured", "Featured tools (short names, comma separated)"], ["discoveryTitle", "Daily card title"],
+  ["question", "Home page question"], ["questionHint", "Text under the question"],
   ["newsletterTitle", "Newsletter title"], ["newsletterText", "Newsletter text"],
 ];
 
@@ -99,7 +98,7 @@ export function PagesForm({ settings, onSaved }: { settings: Settings; onSaved: 
       <Card className="grid gap-3">
         <h2 className="text-lg font-semibold">Home page</h2>
         {homeFields.map(([key, label]) => (
-          <label key={key} className="text-sm">{label}<textarea name={key} required rows={key === "subtitle" ? 3 : 1} defaultValue={settings.home[key]} className="field mt-1" /></label>
+          <label key={key} className="text-sm">{label}<textarea name={key} required rows={key === "questionHint" ? 3 : 1} defaultValue={settings.home[key]} className="field mt-1" /></label>
         ))}
       </Card>
       <Card className="grid gap-3">

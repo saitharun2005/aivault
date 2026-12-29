@@ -24,6 +24,9 @@ export interface Tool {
   unchecked?: boolean; // imported from a list, details not yet verified
   docs?: string;
   logoUrl?: string;
+  checkedOn?: string; // YYYY-MM-DD the free plan was confirmed
+  freeNote?: string;
+  checkSource?: string;
   screenshots: string[];
   videoUrl?: string; // YouTube embed URL
   tutorials: { title: string; url: string }[];

@@ -7,7 +7,7 @@ import { isWebUrl } from "@/lib/utils";
 
 const columns = [
   ["Discover", [["All tools", "/tools"], ["Categories", "/categories"], ["Prompts", "/prompts"], ["Workflows", "/workflows"]]],
-  ["Choose", [["Compare tools", "/compare"], ["Trending", "/trending"], ["Collections", "/collections"], ["Blog", "/blog"], ["Handbook", "/docs"]]],
+  ["Choose", [["Compare tools", "/compare"], ["Starter kits", "/collections"], ["Blog", "/blog"], ["Handbook", "/docs"]]],
   ["Take part", [["Submit or report", "/submit"], ["Your dashboard", "/dashboard"], ["Developer API", "/developers"], ["Admin", "/admin"]]],
 ] as const;
 

@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { Check, Minus } from "lucide-react";
 import { RecordView, SaveButton, ShareButton, VisitButton } from "@/components/actions";
 import { Grid, PromptCard, ToolCard, ToolIcon } from "@/components/cards";
+import { ReportButton } from "@/components/report-button";
+import { WhatsAppShare } from "@/components/whatsapp";
+import { shortDate } from "@/lib/utils";
 import { Reviews } from "@/components/reviews";
 import { Badge, Button, Card, Section } from "@/components/ui";
 import { getCategories, getPrompts, getTool, getTools, relatedTools } from "@/lib/catalog";
@@ -69,9 +72,16 @@ export default async function ToolPage({ params }: Props) {
         <SaveButton type="tool" slug={tool.slug} name={tool.name} />
         <ShareButton title={tool.name} />
         <Button variant="outline" asChild><Link href={`/compare?tools=${[tool, ...alternatives.slice(0, 2)].map((t) => t.slug).join(",")}`}>Compare</Link></Button>
-        <Button variant="ghost" asChild><Link href={`/submit?kind=report&title=${encodeURIComponent(`Broken link: ${tool.name}`)}&url=${encodeURIComponent(tool.website)}`}>Report a broken link</Link></Button>
+        <WhatsAppShare text={`${tool.name}: ${tool.description}`} path={`/tools/${tool.slug}`} />
+        <ReportButton slug={tool.slug} name={tool.name} />
       </div>
-      {tool.unchecked && (
+      {tool.checkedOn && (
+        <p className="mt-4 rounded-card border border-primary/40 bg-primary/5 p-3 text-sm">
+          <strong>Free plan checked {shortDate(tool.checkedOn)}.</strong> {tool.freeNote}{" "}
+          {tool.checkSource?.startsWith("https://") && <a href={tool.checkSource} target="_blank" rel="noopener noreferrer" className="text-link underline">Source</a>}
+        </p>
+      )}
+      {tool.unchecked && !tool.checkedOn && (
         <p className="mt-4 rounded-card border border-line p-3 text-sm">
           Added from a community list. Pricing and details have not been checked yet, so confirm them on the official site.
         </p>
