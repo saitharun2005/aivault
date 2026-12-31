@@ -6,7 +6,7 @@ import type { Settings } from "@/lib/settings";
 import { isWebUrl } from "@/lib/utils";
 
 const columns = [
-  ["Discover", [["All tools", "/tools"], ["Categories", "/categories"], ["Prompts", "/prompts"], ["Workflows", "/workflows"]]],
+  ["Discover", [["All tools", "/tools"], ["Categories", "/categories"], ["Free vs paid", "/free-vs-paid"], ["AI news", "/news"], ["Useful websites", "/sites"], ["Prompts", "/prompts"], ["Workflows", "/workflows"]]],
   ["Choose", [["Compare tools", "/compare"], ["Starter kits", "/collections"], ["Blog", "/blog"], ["Handbook", "/docs"]]],
   ["Take part", [["Submit or report", "/submit"], ["Your dashboard", "/dashboard"], ["Developer API", "/developers"], ["Admin", "/admin"]]],
 ] as const;
@@ -49,7 +49,7 @@ export function Footer({ footer }: { footer: Settings["footer"] }) {
             <nav key={title} aria-label={title}>
               <p className="font-semibold">{title}</p>
               <ul className="mt-2 text-muted">
-                {links.map(([label, href]) => <li key={href}><Link href={href} className="inline-block py-1 hover:text-fg">{label}</Link></li>)}
+                {links.map(([label, href]) => <li key={href}><Link href={href} className="foot-link inline-block py-1">{label}</Link></li>)}
               </ul>
             </nav>
           ))}

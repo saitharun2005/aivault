@@ -10,6 +10,7 @@ import { WhatsAppShare } from "@/components/whatsapp";
 import { shortDate } from "@/lib/utils";
 import { Reviews } from "@/components/reviews";
 import { Badge, Button, Card, Section } from "@/components/ui";
+import { alternatives as bestFree } from "@/data/alternatives";
 import { getCategories, getPrompts, getTool, getTools, relatedTools } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -38,6 +39,7 @@ export default async function ToolPage({ params }: Props) {
   const related = relatedTools(tool, all, 8);
   const alternatives = related.filter((t) => t.category === tool.category).slice(0, 4);
   const others = related.filter((t) => !alternatives.includes(t)).slice(0, 4);
+  const freeOptions = (bestFree[tool.slug] ?? []).flatMap(([slug]) => all.filter((t) => t.slug === slug));
   const packs = prompts.filter((p) => p.tool === tool.slug);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "SoftwareApplication",
@@ -86,7 +88,7 @@ export default async function ToolPage({ params }: Props) {
           Added from a community list. Pricing and details have not been checked yet, so confirm them on the official site.
         </p>
       )}
-      <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">{tool.tags.map((t) => <li key={t}><Badge>{t}</Badge></li>)}</ul>
+      <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">{tool.tags.map((t) => <li key={t}><Link href={`/tools?q=${encodeURIComponent(t)}`}><Badge>{t}</Badge></Link></li>)}</ul>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-3">
         <Card>
@@ -124,6 +126,7 @@ export default async function ToolPage({ params }: Props) {
       )}
       {packs.length > 0 && <Section title="Prompt packs"><Grid>{packs.map((p) => <PromptCard key={p.slug} prompt={p} />)}</Grid></Section>}
       <Reviews toolSlug={tool.slug} />
+      {tool.pricing === "Paid" && freeOptions.length > 0 && <Section title="Start with these for free"><Grid>{freeOptions.map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid></Section>}
       {alternatives.length > 0 && <Section title="Alternatives"><Grid>{alternatives.map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid></Section>}
       {others.length > 0 && <Section title="Related tools"><Grid>{others.map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid></Section>}
     </article>

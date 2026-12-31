@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getTools(), getPrompts(), getWorkflows(), getCategories(), getCollections(), getPosts(),
   ]);
   const paths = [
-    "", "/tools", "/categories", "/prompts", "/workflows", "/compare", "/trending", "/collections", "/blog", "/docs", "/learn", "/developers", "/submit", "/privacy", "/terms",
+    "", "/tools", "/categories", "/prompts", "/workflows", "/compare", "/trending", "/collections", "/blog", "/docs", "/learn", "/news", "/sites", "/free-vs-paid", "/developers", "/submit", "/privacy", "/terms",
     ...tools.map((t) => `/tools/${t.slug}`),
     ...categories.map((c) => `/categories/${c.slug}`),
     ...categories.filter((c) => tools.some((t) => t.category === c.slug)).map((c) => `/docs/${c.slug}`),

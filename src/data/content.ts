@@ -48,6 +48,15 @@ export const workflows: Workflow[] = [
 ];
 
 export const collections: Collection[] = [
+  { slug: "ai-photo-trends", title: "AI photo trends kit", summary: "Make the art-style and figurine pictures you see on social media.", tools: ["gemini", "chatgpt", "leonardo-ai", "ideogram", "adobe-firefly"] },
+  { slug: "reels-shorts", title: "Reels and Shorts kit", summary: "Cut, caption and voice short videos.", tools: ["capcut", "opusclip", "invideo-ai", "descript", "elevenlabs"] },
+  { slug: "faceless-videos", title: "Faceless video kit", summary: "Script, voice and visuals without showing your face.", tools: ["chatgpt", "elevenlabs", "invideo-ai", "kling", "capcut"] },
+  { slug: "free-chatbots", title: "Chatbots you can try free", summary: "Compare answers before you pick one.", tools: ["chatgpt", "claude", "gemini", "microsoft-copilot", "deepseek", "meta-ai"] },
+  { slug: "ai-agents", title: "AI agents that do the task", summary: "Hand over a job instead of asking a question.", tools: ["manus", "muse", "genspark", "gemini-agent", "chatgpt-dots", "claude-duet", "openclaw", "hermes-agent"] },
+  { slug: "build-without-code", title: "Build an app by describing it", summary: "Turn an idea into a working first version.", tools: ["lovable", "bolt-new", "v0-by-vercel", "replit-agent"] },
+  { slug: "free-image-tools", title: "Open source image kit", summary: "Generate and fix pictures on your own computer.", tools: ["comfyui", "flux", "fooocus", "upscayl", "rembg"] },
+  { slug: "automate-work", title: "Automate repeat work", summary: "Connect apps so tasks run by themselves.", tools: ["n8n", "zapier", "make-com", "dify"] },
+  { slug: "make-music", title: "Make music", summary: "Songs, background tracks and stems.", tools: ["suno", "udio", "audiocraft-musicgen", "demucs"] },
   { slug: "exam-prep", title: "Exam prep kit", summary: "Turn notes into explanations and practice questions.", tools: ["notebooklm", "chatgpt", "claude", "perplexity"] },
   { slug: "resume-interview", title: "Resume and interview kit", summary: "Write the resume, then practise saying it.", tools: ["kickresume", "teal", "rezi", "yoodli", "grammarly"] },
   { slug: "final-year-project", title: "Final-year project kit", summary: "Read papers, plan the work and build it.", tools: ["perplexity", "consensus", "scispace", "github-copilot", "cursor"] },

@@ -2,6 +2,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { ToolIcon } from "./cards";
 import { average } from "./reviews";
 import { Card, Empty } from "./ui";
@@ -10,6 +11,7 @@ import type { Review, Tool } from "@/lib/types";
 
 export function CompareTable({ tools }: { tools: Tool[] }) {
   const params = useSearchParams();
+  const [find, setFind] = useState("");
   const slugs = (params.get("tools") ?? "chatgpt,claude").split(",");
   const chosen = slugs.flatMap((s) => tools.filter((t) => t.slug === s)).slice(0, 4);
   const { rows: reviews } = useList<Review & { id: string }>("reviews");
@@ -36,11 +38,13 @@ export function CompareTable({ tools }: { tools: Tool[] }) {
 
   return (
     <>
-      <select className="field mb-4 max-w-sm" aria-label="Add a tool to compare" value="" disabled={chosen.length >= 4}
-        onChange={(e) => e.target.value && setChosen([...chosen.map((t) => t.slug), e.target.value])}>
-        <option value="">{chosen.length >= 4 ? "Four is the maximum" : "Add a tool"}</option>
-        {tools.filter((t) => !slugs.includes(t.slug)).map((t) => <option key={t.slug} value={t.slug}>{t.name}</option>)}
-      </select>
+      <input className="field max-w-sm" aria-label="Find a tool to compare" disabled={chosen.length >= 4} value={find}
+        placeholder={chosen.length >= 4 ? "Four is the maximum" : "Type a tool name to add it"} onChange={(e) => setFind(e.target.value)} />
+      <div className="mt-2 mb-4 flex flex-wrap gap-2">
+        {chosen.length < 4 && tools.filter((t) => !slugs.includes(t.slug) && t.name.toLowerCase().includes(find.trim().toLowerCase())).slice(0, 8).map((t) => (
+          <button key={t.slug} type="button" className="chip" onClick={() => { setChosen([...chosen.map((c) => c.slug), t.slug]); setFind(""); }}>+ {t.name}</button>
+        ))}
+      </div>
       {chosen.length === 0 ? <Empty>Add a tool to start comparing.</Empty> : (
         <Card className="overflow-x-auto p-0" tabIndex={0} role="region" aria-label="Comparison table">
           <table className="w-full min-w-[36rem] text-left text-sm">

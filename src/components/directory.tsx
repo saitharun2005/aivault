@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Grid, ToolCard } from "./cards";
+import { Chips } from "./chips";
 import { Button, Empty } from "./ui";
 import { useTools } from "@/hooks/use-tools";
 import { searchTools, type Filters } from "@/lib/search";
@@ -27,6 +28,8 @@ export function Directory({ first, total, categories }: { first: Tool[]; total: 
   const ready = full.length > 0;
   const tools = ready ? full : first;
   const [limit, setLimit] = useState(PAGE);
+  // Extra filters start open when a shared link already uses one.
+  const [more, setMore] = useState(() => ["platform", "sort", ...toggles.map(([k]) => k)].some((k) => params.has(k)));
   const sentinel = useRef<HTMLDivElement>(null);
 
   const filters: Filters = {
@@ -63,32 +66,21 @@ export function Directory({ first, total, categories }: { first: Tool[]; total: 
 
   return (
     <>
-      <div className="glass mb-6 grid gap-3 rounded-card p-4 md:grid-cols-4">
+      <div className="glass mb-6 space-y-3 rounded-card p-4">
         <input data-search className="field" aria-label="Search" placeholder="Name or tag" value={filters.q} onChange={(e) => set("q", e.target.value)} />
-        <select className="field" aria-label="Category" value={filters.category} onChange={(e) => set("category", e.target.value)}>
-          <option value="">All categories</option>
-          {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-        </select>
-        <select className="field" aria-label="Pricing" value={filters.pricing} onChange={(e) => set("pricing", e.target.value)}>
-          <option value="">Any pricing</option>
-          {["Free", "Freemium", "Paid", "Open source"].map((p) => <option key={p}>{p}</option>)}
-        </select>
-        <select className="field" aria-label="Platform" value={filters.platform} onChange={(e) => set("platform", e.target.value)}>
-          <option value="">Any platform</option>
-          {PLATFORMS.map((p) => <option key={p}>{p}</option>)}
-        </select>
-        <select className="field" aria-label="Sort by" value={sort} onChange={(e) => set("sort", e.target.value)}>
-          <option value="">Best match</option><option value="az">Name A to Z</option><option value="new">Newest first</option><option value="free">Free tier first</option>
-        </select>
-        <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm md:col-span-3">
-          <legend className="sr-only">Features</legend>
+        <Chips label="Category" options={[["", "All"], ...categories.map((c) => [c.slug, c.name] as [string, string])]} value={filters.category ?? ""} onChange={(v) => set("category", v)} />
+        <Chips label="Pricing" options={[["", "Any"], ...["Free", "Freemium", "Paid", "Open source"].map((p) => [p, p] as [string, string])]} value={filters.pricing ?? ""} onChange={(v) => set("pricing", v)} />
+        <button type="button" className="text-sm font-medium text-link" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Fewer filters" : "More filters: platform, sort, features"}</button>
+        <div className={more ? "space-y-3" : "hidden"}>
+        <Chips label="Platform" options={[["", "Any"], ...PLATFORMS.map((p) => [p, p] as [string, string])]} value={filters.platform ?? ""} onChange={(v) => set("platform", v)} />
+        <Chips label="Sort by" options={[["", "Best match"], ["az", "A to Z"], ["new", "Newest"], ["free", "Free tier first"]]} value={sort} onChange={(v) => set("sort", v)} />
+        <div role="group" aria-label="Features" className="flex flex-wrap items-center gap-2">
+          <span className="w-full text-xs text-muted sm:w-20 sm:shrink-0">Features</span>
           {toggles.map(([key, label]) => (
-            <label key={key} className="flex items-center gap-2">
-              <input type="checkbox" checked={filters[key]} onChange={(e) => set(key, e.target.checked ? "1" : "")} className="size-4 accent-primary" />
-              {label}
-            </label>
+            <button key={key} type="button" aria-pressed={Boolean(filters[key])} onClick={() => set(key, filters[key] ? "" : "1")} className="chip">{label}</button>
           ))}
-        </fieldset>
+        </div>
+        </div>
       </div>
       <p className="mb-4 text-sm text-muted" role="status">{!ready && filtering ? "Searching all tools" : `${count} ${count === 1 ? "tool" : "tools"}`}</p>
       <h2 className="sr-only">Results</h2>

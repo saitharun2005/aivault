@@ -33,6 +33,16 @@ export async function list<T extends { id: string }>(path: string, filter?: [str
   return filter ? rows.filter((r) => (r as Record<string, unknown>)[filter[0]] === filter[1]) : rows;
 }
 
+/** Read one document, so a page does not download the whole list. */
+export async function get<T extends { id: string }>(path: string, id: string): Promise<T | undefined> {
+  if (firebaseEnabled) {
+    const { db, doc, getDoc } = await fbStore();
+    const snap = await getDoc(doc(db, path, id));
+    return snap.exists() ? ({ ...snap.data(), id: snap.id } as T) : undefined;
+  }
+  return readLocal<T[]>(path, []).find((r) => r.id === id);
+}
+
 /** Create or update one document. */
 export async function save(path: string, id: string, data: Record<string, unknown>) {
   if (firebaseEnabled) {

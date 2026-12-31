@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Bot, Briefcase, Code, Coins, FolderOpen, GraduationCap, HeartPulse, Image as ImageIcon, Megaphone, MessageCircle, Mic, Music, PenLine, Puzzle, Repeat, Scale, Search, Smartphone, Terminal, Video, Zap, Clock } from "lucide-react";
 import { SaveButton } from "./actions";
+import { CoverArt } from "./cover-art";
 import { SiteIcon } from "./site-icon";
 import { Badge, Card } from "./ui";
 import type { Category, Collection, Prompt, Tool, Workflow } from "@/lib/types";
@@ -101,8 +102,9 @@ export function PromptCard({ prompt }: { prompt: Prompt }) {
 
 export function CollectionCard({ collection, tools }: { collection: Collection; tools: Tool[] }) {
   return (
-    <Card className="lift relative">
-      <div className="flex -space-x-3">
+    <Card className="lift relative overflow-hidden">
+      <CoverArt name={collection.title} className="-mx-5 -mt-5 h-24 w-[calc(100%+2.5rem)] max-w-none" />
+      <div className="relative -mt-5 flex -space-x-3">
         {collection.tools.slice(0, 4).map((slug) => {
           const tool = tools.find((t) => t.slug === slug);
           return tool ? <ToolIcon key={slug} tool={tool} className="size-11 border-2 border-solid text-sm" /> : null;

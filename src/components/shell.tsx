@@ -1,7 +1,7 @@
 "use client";
 // Header, mobile tab bar, command palette, shortcuts and notifications.
 import { Command } from "cmdk";
-import { Bell, BookOpen, Compass, LayoutGrid, Moon, Package, Search, Sparkles, Sun, User } from "lucide-react";
+import { Bell, BookOpen, Compass, Globe, LayoutGrid, Moon, Newspaper, Wallet, Package, Search, Sparkles, Sun, User } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,6 +18,9 @@ import { cn } from "@/lib/utils";
 const nav = [
   { href: "/tools", label: "Tools", icon: LayoutGrid, also: [] as string[] },
   { href: "/collections", label: "Kits", icon: Package, also: [] },
+  { href: "/free-vs-paid", label: "Free vs Paid", icon: Wallet, also: [] },
+  { href: "/news", label: "News", icon: Newspaper, also: [] },
+  { href: "/sites", label: "Websites", icon: Globe, also: [] },
   { href: "/prompts", label: "Prompts", icon: Sparkles, also: ["/workflows"] },
   { href: "/learn", label: "Learn", icon: BookOpen, also: ["/docs", "/blog"] },
 ];
@@ -67,7 +70,7 @@ export function Shell({ items }: { items: PaletteItem[] }) {
           </Link>
           {nav.map((n) => (
             <Link key={n.href} href={n.href} aria-current={inSection(path, n) ? "page" : undefined}
-              className="hidden rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-300 hover:text-fg aria-[current=page]:bg-primary/10 aria-[current=page]:text-link md:block">
+              className="nav-link hidden rounded-full px-3 py-1.5 text-sm whitespace-nowrap text-muted aria-[current=page]:bg-primary/10 aria-[current=page]:text-link lg:block">
               {n.label}
             </Link>
           ))}
@@ -82,10 +85,17 @@ export function Shell({ items }: { items: PaletteItem[] }) {
             </Button>
           </div>
         </nav>
+        {/* Smaller screens: every section in one scrolling row */}
+        <nav aria-label="All sections" className="mx-auto mt-2 flex max-w-6xl gap-2 overflow-x-auto pb-1 lg:hidden [scrollbar-width:none]">
+          {nav.map((n) => (
+            <Link key={n.href} href={n.href} aria-current={inSection(path, n) ? "page" : undefined}
+              className="chip shrink-0 aria-[current=page]:!border-primary aria-[current=page]:text-link">{n.label}</Link>
+          ))}
+        </nav>
       </header>
 
-      <nav aria-label="Sections" className="glass fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full py-2 md:hidden">
-        {[{ href: "/", label: "Home", icon: Compass }, nav[0], nav[1], nav[2], { href: "/dashboard", label: "Me", icon: User }].map((n) => (
+      <nav aria-label="Sections" className="glass fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full !bg-solid py-2 md:hidden">
+        {[{ href: "/", label: "Home", icon: Compass }, nav[0], nav[1], { ...nav[2], label: "Free" }, { href: "/dashboard", label: "Me", icon: User }].map((n) => (
           <Link key={n.href} href={n.href} className={cn("flex flex-col items-center px-2 text-xs", path === n.href ? "text-link" : "text-muted")}>
             <n.icon className="size-5" aria-hidden /> {n.label}
           </Link>

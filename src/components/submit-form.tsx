@@ -1,4 +1,5 @@
 "use client";
+import { Chips } from "./chips";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -36,11 +37,7 @@ export function SubmitForm() {
           setError("Submission failed. Try again.");
         }
       }}>
-        <label className="text-sm">What are you sending?
-          <select className="field mt-1" value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="tool">AI tool</option><option value="prompt">Prompt</option><option value="workflow">Workflow</option><option value="report">Report or feedback</option>
-          </select>
-        </label>
+        <Chips label="Sending" options={[["tool", "AI tool"], ["prompt", "Prompt"], ["workflow", "Workflow"], ["report", "Report or feedback"]]} value={kind} onChange={setKind} />
         <label className="text-sm">Title<input name="title" required maxLength={100} defaultValue={params.get("title") ?? ""} className="field mt-1" /></label>
         <label className="text-sm">Link {kind === "tool" ? "" : "(optional)"}<input name="url" type="url" required={kind === "tool"} maxLength={300} defaultValue={params.get("url") ?? ""} className="field mt-1" /></label>
         <label className="text-sm">{kind === "prompt" ? "Prompt text" : kind === "workflow" ? "Steps, one per line" : "Details"}

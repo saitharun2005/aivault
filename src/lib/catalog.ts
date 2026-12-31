@@ -6,7 +6,9 @@ import { categories as seedCategories } from "@/data/categories";
 import { collections as seedCollections, newsSources, prompts as seedPrompts, workflows as seedWorkflows } from "@/data/content";
 import { posts as seedPosts } from "@/data/blog";
 import { tools as seedTools } from "@/data/tools";
+import { sites as seedSites, type Site } from "@/data/sites";
 import { adminDb } from "./firebase-admin";
+import { withSheet } from "./sheet";
 import { withDefaults } from "./settings";
 import type { Category, Collection, NewsLink, Post, Prompt, Tool, Workflow } from "./types";
 
@@ -36,7 +38,9 @@ async function merged<T extends { slug: string }>(name: string, seed: T[], blank
 
 const blankTool: Partial<Tool> = { name: "", description: "", website: "", pricing: "Freemium", subcategory: "", tags: [], platforms: ["Web"], developer: "", launched: "", screenshots: [], tutorials: [], pros: [], cons: [], privacy: "", languages: "", useCases: "" };
 
-export const getTools = cache(() => merged<Tool>("tools", seedTools, blankTool));
+// Built-in list, then your Google Sheet, then changes saved in the admin panel.
+export const getTools = cache(async () => merged<Tool>("tools", await withSheet(seedTools, blankTool), blankTool));
+export const getSites = cache(() => merged<Site>("sites", seedSites, { group: "More", description: "" }));
 export const getPrompts = cache(() => merged<Prompt>("prompts", seedPrompts, { tags: [], difficulty: "Beginner", minutes: 5, language: "English", author: "AIVault team" }));
 export const getWorkflows = cache(() => merged<Workflow>("workflows", seedWorkflows, { steps: [] }));
 export const getCategories = cache(() => merged<Category>("categories", seedCategories, { icon: "zap", blurb: "" }));

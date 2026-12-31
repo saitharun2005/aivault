@@ -1,5 +1,6 @@
 "use client";
 // Admin screens. The real protection is in firestore.rules: hiding buttons is not security.
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Editor, type Field } from "./admin-editor";
@@ -9,21 +10,22 @@ import { useAuth, useToast } from "./providers";
 import { Button, Card, Empty, PageTitle } from "./ui";
 import { useList } from "@/hooks/use-data";
 import { fbAuth, firebaseEnabled } from "@/lib/firebase";
+import type { Site } from "@/data/sites";
 import type { Settings } from "@/lib/settings";
 import { remove, save, type Row } from "@/lib/store";
 import { PLATFORMS, type Category, type Collection, type NewsLink, type Post, type Prompt, type Review, type Submission, type Tool, type Workflow } from "@/lib/types";
 import { isWebUrl } from "@/lib/utils";
 
-const tabs = ["Dashboard", "Appearance", "Pages", "Tools", "Categories", "Prompts", "Workflows", "Collections", "Blog", "News", "Testimonials", "Members", "Subscribers", "Reviews", "Submissions", "Reports"] as const;
+const tabs = ["Dashboard", "Appearance", "Pages", "Tools", "Categories", "Prompts", "Workflows", "Collections", "Blog", "News", "Sites", "Testimonials", "Members", "Subscribers", "Reviews", "Submissions", "Reports"] as const;
 const icons = ["chat", "image", "video", "code", "pen", "zap", "search", "school", "mic", "music", "repeat", "bot", "megaphone", "coins", "health", "scale", "open", "terminal", "phone", "puzzle"];
 const same = (list: string[]) => list.map((x) => [x, x] as [string, string]);
 
 interface Props {
   tools: Tool[]; prompts: Prompt[]; categories: Category[]; workflows: Workflow[];
-  collections: Collection[]; posts: Post[]; news: NewsLink[]; settings: Settings;
+  collections: Collection[]; posts: Post[]; news: NewsLink[]; sites: Site[]; settings: Settings;
 }
 
-export function AdminPanel({ tools, prompts, categories, workflows, collections, posts, news, settings }: Props) {
+export function AdminPanel({ tools, prompts, categories, workflows, collections, posts, news, sites, settings }: Props) {
   const { user, ready } = useAuth();
   const toast = useToast();
   const router = useRouter();
@@ -31,11 +33,11 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
   // A submission being turned into a real listing.
   const [draft, setDraft] = useState<{ tab: string; id: string; values: Record<string, unknown> } | null>(null);
   const on = Boolean(user?.isAdmin);
-  const users = useList<Row>(on ? "users" : null);
-  const reviews = useList<Review & { id: string }>(on ? "reviews" : null);
+  const users = useList<Row>(on && (tab === "Members" || tab === "Dashboard") ? "users" : null);
+  const reviews = useList<Review & { id: string }>(on && tab === "Reviews" ? "reviews" : null);
   const submissions = useList<Submission & { id: string }>(on ? "submissions" : null);
-  const stats = useList<Row>(on ? "stats" : null);
-  const testimonials = useList<{ id: string; quote: string; name: string; hidden?: boolean }>(on ? "testimonials" : null);
+  const stats = useList<Row>(on && tab === "Dashboard" ? "stats" : null);
+  const testimonials = useList<{ id: string; quote: string; name: string; hidden?: boolean }>(on && tab === "Testimonials" ? "testimonials" : null);
 
   if (!ready) return <div className="mt-10 h-64 animate-pulse rounded-card bg-primary/10" />;
   if (!on) return <PageTitle title="Admin only">Sign in with an admin account to open this page.</PageTitle>;
@@ -128,6 +130,12 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
       { key: "summary", label: "Summary" },
       { key: "body", label: "Article, one paragraph per line", type: "lines", help: "## Heading | 1. Tool name: text (shows the tool card) | - bullet | Tip: text | Q: question, then A: answer | [words](https://link)" },
     ] },
+    Sites: { name: "website", collection: "sites", titleKey: "name", items: sites, fields: [
+      { key: "name", label: "Name", required: true },
+      { key: "url", label: "Link", type: "url", required: true },
+      { key: "group", label: "Type (Learn, Practise, Jobs...)", required: true },
+      { key: "description", label: "One line about it" },
+    ] },
     News: { name: "news link", collection: "news", titleKey: "name", items: news, fields: [
       { key: "name", label: "Name", required: true },
       { key: "url", label: "Link", type: "url", required: true },
@@ -217,7 +225,7 @@ export function AdminPanel({ tools, prompts, categories, workflows, collections,
           {rows(testimonials.rows.map((t) => ({ key: t.id, label: `${t.name}: ${t.quote}`, actions: <Button size="sm" variant="ghost" onClick={() => act(async () => { await remove("testimonials", t.id); await testimonials.reload(); }, "Deleted")}>Delete</Button> })))}
         </div>
       )}
-      {tab === "Members" && (users.rows.length ? rows(users.rows.map((u) => ({ key: u.id, label: String(u.name), actions: <a className="text-link underline" href={`/u/${u.id}`}>Profile</a> }))) : <Empty>No members yet.</Empty>)}
+      {tab === "Members" && (users.rows.length ? rows(users.rows.map((u) => ({ key: u.id, label: String(u.name), actions: <Link className="text-link underline" href={`/u/${u.id}`}>Profile</Link> }))) : users.loading ? <div className="h-40 animate-pulse rounded-card bg-primary/10" /> : <Empty>No members yet.</Empty>)}
       {tab === "Reviews" && (reviews.rows.length ? rows(reviews.rows.map((r) => ({ key: r.id, label: `${r.toolSlug}, ${r.rating}/5, ${r.userName}: ${r.text}`, actions: <Button size="sm" variant="ghost" onClick={() => confirm("Delete this review?") && act(async () => { await remove("reviews", r.id); await reviews.reload(); }, "Review deleted")}>Delete</Button> }))) : <Empty>No reviews yet.</Empty>)}
       {tab === "Subscribers" && <Subscribers />}
       {tab === "Submissions" && moderation(queue)}

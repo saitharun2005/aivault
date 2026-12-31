@@ -1,4 +1,5 @@
 "use client";
+import { Chips } from "./chips";
 import { Award } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
@@ -127,11 +128,7 @@ export function Dashboard({ prompts }: { prompts: Prompt[] }) {
             <label className="block text-sm">Short bio<textarea name="bio" maxLength={200} rows={3} defaultValue={readLocal("bio", "")} className="field mt-1" /></label>
             <Button type="submit">Save profile</Button>
           </form>
-          <label className="block text-sm">Theme
-            <select className="field mt-1" value={theme} onChange={(e) => setTheme(e.target.value)}>
-              <option value="system">Match my device</option><option value="light">Light</option><option value="dark">Dark</option>
-            </select>
-          </label>
+          <Chips label="Theme" options={[["system", "Match my device"], ["light", "Light"], ["dark", "Dark"]]} value={theme ?? "system"} onChange={setTheme} />
           <div className="flex gap-2">
             <Button variant="outline" asChild><Link href={`/u/${user.id}`}>View public profile</Link></Button>
             <Button variant="ghost" onClick={logout}>Sign out</Button>

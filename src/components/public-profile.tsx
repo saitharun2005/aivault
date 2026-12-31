@@ -1,17 +1,22 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { FollowButton } from "./actions";
 import { Card, Empty, PageTitle } from "./ui";
 import { useList } from "@/hooks/use-data";
+import { get } from "@/lib/store";
 import type { Review } from "@/lib/types";
 
 export function PublicProfile({ id }: { id: string }) {
-  const users = useList<{ id: string; name: string; bio?: string }>("users");
   const reviews = useList<Review & { id: string }>("reviews", "userId", id);
   const followers = useList(`users/${id}/followers`);
-  const user = users.rows.find((u) => u.id === id);
+  // Only this member is read (undefined = still loading).
+  const [user, setUser] = useState<{ id: string; name: string; bio?: string } | null>();
+  useEffect(() => {
+    get<{ id: string; name: string; bio?: string }>("users", id).then((u) => setUser(u ?? null)).catch(() => setUser(null));
+  }, [id]);
 
-  if (users.loading) return <div className="mt-10 h-40 animate-pulse rounded-card bg-primary/10" />;
+  if (user === undefined) return <div className="mt-10 h-40 animate-pulse rounded-card bg-primary/10" />;
   if (!user) return <PageTitle title="Profile not found">This member does not exist or has no public profile yet.</PageTitle>;
   return (
     <>

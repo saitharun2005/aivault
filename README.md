@@ -60,7 +60,7 @@ Browser actions call `lib/store.ts` (Firestore, or localStorage in demo mode).
 | --- | --- |
 | Appearance | Colours, fonts, text size, corners, background |
 | Pages | Home text, every page title and introduction, footer, contact email, social links |
-| Tools, Categories, Prompts, Workflows, Collections, Blog, News | Add, edit, hide, restore |
+| Tools, Categories, Prompts, Workflows, Collections, Blog, News, Sites | Add, edit, hide, restore |
 
 Saving needs the latest `firestore.rules` published (Firebase console -> Firestore -> Rules).
 Public pages update at once only if `FIREBASE_SERVICE_ACCOUNT_KEY` is set on the server.
@@ -73,3 +73,12 @@ Public pages update at once only if `FIREBASE_SERVICE_ACCOUNT_KEY` is set on the
 ## Handbook and imported tools
 
 `/docs` is built from the tool catalogue. Imported tools live in `src/data/more-tools.json` and show "not yet checked". Saving a tool in Admin with the same slug replaces the imported entry.
+
+## Google Sheets
+
+**See every tool in a sheet:** in an empty tab, put `=IMPORTDATA("https://aivault-orpin.vercel.app/api/tools.csv")` in cell A1. It follows the website.
+
+**Add or change tools from a sheet:** make a second tab with the first row `slug, name, category, pricing, website, description, hide`.
+Use File > Share > Publish to web > that tab > CSV, and set the link as `SHEET_CSV_URL` in Vercel, then redeploy.
+Changes show within about 10 minutes. A new tool needs name, website and category. Put `yes` under hide to remove a tool.
+A tool saved in the admin panel wins over the sheet. Anyone with the published link can read that tab.

@@ -85,6 +85,24 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; text-wra
   font-size: 0.95rem;
 }
 
+@layer components {
+/* Buttons that pick a category or filter */
+.chip { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.3rem 0.9rem; border-radius: 999px; border: 1px solid var(--line); background: var(--solid); font-size: 0.875rem; cursor: pointer; transition: background-color 200ms, color 200ms, border-color 200ms, transform 200ms; }
+.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+}
+
+/* Hover design, only for devices with a mouse. */
+.badge, .nav-link, .foot-link, .row-hover { transition: background-color 200ms, color 200ms, border-color 200ms, transform 200ms; }
+@media (hover: hover) {
+  .chip:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .chip[aria-pressed="false"]:hover, a.chip:hover { background: color-mix(in srgb, var(--primary) 10%, var(--solid)); color: var(--link); }
+  .badge:hover { border-color: var(--primary); color: var(--link); background: color-mix(in srgb, var(--primary) 10%, transparent); transform: translateY(-1px); }
+  .nav-link:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--link); transform: translateY(-1px); }
+  .foot-link:hover { color: var(--link); transform: translateX(4px); }
+  .row-hover:hover { background: color-mix(in srgb, var(--primary) 9%, transparent); }
+  .glass:not(header .glass, nav.glass):hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
 }

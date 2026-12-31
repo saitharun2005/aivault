@@ -3,6 +3,9 @@ import { Grid, ToolCard } from "@/components/cards";
 import { SearchBox } from "@/components/search-box";
 import { Newsletter } from "@/components/newsletter";
 import { TaskPicker } from "@/components/task-picker";
+import { NewsCarousel } from "@/components/news-carousel";
+import { CoverArt } from "@/components/cover-art";
+import { getAiNews } from "@/lib/news";
 import { Card, Section } from "@/components/ui";
 import { tasks } from "@/data/tasks";
 import { getCollections, getPosts, getSettings, getTools } from "@/lib/catalog";
@@ -14,7 +17,7 @@ const paths = [
 ];
 
 export default async function Home() {
-  const [tools, collections, posts, { home }] = await Promise.all([getTools(), getCollections(), getPosts(), getSettings()]);
+  const [tools, collections, posts, { home }, news] = await Promise.all([getTools(), getCollections(), getPosts(), getSettings(), getAiNews()]);
   const bySlug = new Map(tools.map((t) => [t.slug, t]));
   const picker = tasks.map((task) => ({
     slug: task.slug, label: task.label,
@@ -33,11 +36,29 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="mx-auto max-w-3xl pt-10 sm:pt-16">
-        <h1 className="text-4xl leading-[1.1] font-bold sm:text-6xl">{home.question}</h1>
-        <p className="mt-4 mb-6 max-w-xl text-muted">{home.questionHint}</p>
-        <SearchBox />
-        <div className="mt-6"><TaskPicker tasks={picker} /></div>
+      <div className="grid items-start gap-8 pt-6 sm:pt-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="order-2 min-w-0 lg:order-1">
+          <h1 className="text-4xl leading-[1.1] font-bold sm:text-6xl">{home.question}</h1>
+          <p className="mt-4 mb-6 max-w-xl text-muted">{home.questionHint}</p>
+          <SearchBox />
+          <div className="mt-6"><TaskPicker tasks={picker} /></div>
+        </div>
+        <div className="order-1 min-w-0 lg:order-2">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <h2 className="text-xl font-semibold">AI news</h2>
+            <Link href="/news" className="text-sm font-medium text-link hover:underline">All news</Link>
+          </div>
+          <NewsCarousel items={news.slice(0, 8)} />
+        </div>
+      </div>
+
+      <div className="mt-12 grid gap-4 sm:grid-cols-3">
+        {[["/free-vs-paid", "Free vs paid", "Free picks beside paid tools"], ["/collections", "Starter kits", "Ready sets of tools for one goal"], ["/sites", "Useful websites", "Learn, practise and find work"]].map(([href, title, text]) => (
+          <Link key={href} href={href} className="glass lift overflow-hidden rounded-card">
+            <CoverArt name={title} className="h-20" />
+            <span className="block p-4"><span className="block font-semibold">{title}</span><span className="block text-sm text-muted">{text}</span></span>
+          </Link>
+        ))}
       </div>
 
       <div className="mt-14 grid gap-4 md:grid-cols-2">

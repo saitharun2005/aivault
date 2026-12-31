@@ -1,4 +1,5 @@
 "use client";
+import { Chips } from "./chips";
 import Link from "next/link";
 import { useState } from "react";
 import { PromptCard } from "./cards";
@@ -16,11 +17,9 @@ export function PromptLibrary({ prompts }: { prompts: Prompt[] }) {
   );
   return (
     <>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mb-6 flex flex-col gap-3">
         <input data-search className="field" aria-label="Search prompts" placeholder="Search prompts" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="field sm:w-56" aria-label="Difficulty" value={level} onChange={(e) => setLevel(e.target.value)}>
-          <option value="">Any difficulty</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option>
-        </select>
+        <Chips label="Level" options={[["", "Any"], ["Beginner", "Beginner"], ["Intermediate", "Intermediate"], ["Advanced", "Advanced"]]} value={level} onChange={setLevel} />
       </div>
       {shown.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{shown.map((p) => <PromptCard key={p.slug} prompt={p} />)}</div> : <Empty>No prompts match. Try another word.</Empty>}
     </>

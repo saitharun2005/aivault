@@ -15,6 +15,7 @@ service cloud.firestore {
     match /collections/{id} { allow read: if true; allow write: if isAdmin(); }
     match /posts/{id} { allow read: if true; allow write: if isAdmin(); }
     match /news/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /sites/{id} { allow read: if true; allow write: if isAdmin(); }
     // Colours, fonts and page text
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
     match /testimonials/{id} { allow read: if true; allow write: if isAdmin(); }
