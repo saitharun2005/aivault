@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CoverArt } from "@/components/cover-art";
+import { NewsCarousel } from "@/components/news-carousel";
 import { NewsList } from "@/components/news-list";
 import { Card, Empty, PageTitle } from "@/components/ui";
 import { getNews } from "@/lib/catalog";
@@ -13,7 +13,8 @@ export default async function NewsPage() {
   return (
     <>
       <PageTitle title="AI news">Headlines from publishers, refreshed through the day. Each one opens the original story.</PageTitle>
-      <CoverArt name="AI news" className="mb-6 h-28 rounded-card" />
+      {items.length > 0 && <NewsCarousel items={items.slice(0, 6)} />}
+      <h2 className="type-section mt-12 mb-4">Latest</h2>
       <Card className="max-w-3xl">
         {items.length ? <NewsList items={items} /> : <Empty>News could not load just now. Try the official pages below.</Empty>}
       </Card>

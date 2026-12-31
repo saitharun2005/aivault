@@ -37,11 +37,15 @@ function useToggle(kind: "bookmarks" | "likes", type: "tool" | "prompt", slug: s
 
 export function SaveButton({ type, slug, name, compact }: { type: "tool" | "prompt"; slug: string; name: string; compact?: boolean }) {
   const { on, toggle } = useToggle("bookmarks", type, slug);
+  const [burst, setBurst] = useState(false);
   return (
-    <Button variant="soft" size={compact ? "sm" : "md"} onClick={toggle} aria-pressed={on} aria-label={`${on ? "Saved" : "Save"} ${name}`}>
+    <span className="pop inline-block">
+    {burst && Array.from({ length: 14 }, (_, i) => <i key={i} aria-hidden style={{ background: ["#2563eb", "#06b6d4", "#f59e0b", "#e11d48"][i % 4], "--x": `${Math.cos(i * 0.45) * 46}px`, "--y": `${Math.sin(i * 0.45) * 46}px` } as React.CSSProperties} />)}
+    <Button variant="soft" size={compact ? "sm" : "md"} onClick={() => { if (!on) { setBurst(true); setTimeout(() => setBurst(false), 700); } toggle(); }} aria-pressed={on} aria-label={`${on ? "Saved" : "Save"} ${name}`}>
       <Bookmark className={cn("size-4", on && "fill-current")} aria-hidden />
       {on ? "Saved" : "Save"}
     </Button>
+    </span>
   );
 }
 

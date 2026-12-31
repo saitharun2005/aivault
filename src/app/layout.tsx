@@ -7,7 +7,8 @@ import { NavProgress } from "@/components/nav-progress";
 import { Footer } from "@/components/footer";
 import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
-import { getPrompts, getSettings } from "@/lib/catalog";
+import { getPrompts, getSettings, getTools } from "@/lib/catalog";
+import { getAiNews } from "@/lib/news";
 import { themeCss } from "@/lib/settings";
 import { siteUrl } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ export const viewport: Viewport = { themeColor: "#0f172a" };
 export const revalidate = 300; // refresh cached pages every 5 minutes
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [prompts, settings] = await Promise.all([getPrompts(), getSettings()]);
+  const [prompts, settings, news, tools] = await Promise.all([getPrompts(), getSettings(), getAiNews(), getTools()]);
   const items = [
     ...["Home:/", "Tools:/tools", "Categories:/categories", "Kits:/collections", "Free vs paid tools:/free-vs-paid", "AI news:/news", "Useful websites:/sites", "Prompts:/prompts", "Learn:/learn", "Workflows:/workflows", "Compare:/compare", "Submit:/submit", "Dashboard:/dashboard", "Blog:/blog", "Handbook:/docs"]
       .map((s) => ({ label: s.split(":")[0], href: s.split(":")[1], group: "Pages" })),
@@ -38,9 +39,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[70] focus:bg-solid focus:p-3">Skip to content</a>
         <Providers>
           <NavProgress />
-          <Shell items={items} />
+          <Shell items={items} news={news.slice(0, 3)} />
           <main id="main" className="mx-auto max-w-6xl px-4 pb-16"><BackButton />{children}</main>
-          <Footer footer={settings.footer} />
+          <Footer footer={settings.footer} stats={[[tools.length, "AI tools"], [new Set(tools.map((t) => t.category)).size, "categories"], [prompts.length, "prompts"], [tools.filter((t) => t.pricing === "Open source").length, "open source"]]} />
         </Providers>
         {/^G-[A-Z0-9]+$/.test(ga ?? "") && (
           <>

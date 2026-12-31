@@ -6,12 +6,14 @@ import type { Settings } from "@/lib/settings";
 import { isWebUrl } from "@/lib/utils";
 
 const columns = [
+  ["Popular categories", [["Chatbots", "/categories/chatbots"], ["Image generation", "/categories/image-generation"], ["Video generation", "/categories/video-generation"], ["Coding", "/categories/coding"], ["Agents", "/categories/agents"]]],
+  ["Popular tools", [["ChatGPT", "/tools/chatgpt"], ["Claude", "/tools/claude"], ["Gemini", "/tools/gemini"], ["Perplexity", "/tools/perplexity"], ["NotebookLM", "/tools/notebooklm"]]],
   ["Discover", [["All tools", "/tools"], ["Categories", "/categories"], ["Free vs paid", "/free-vs-paid"], ["AI news", "/news"], ["Useful websites", "/sites"], ["Prompts", "/prompts"], ["Workflows", "/workflows"]]],
   ["Choose", [["Compare tools", "/compare"], ["Starter kits", "/collections"], ["Blog", "/blog"], ["Handbook", "/docs"]]],
   ["Take part", [["Submit or report", "/submit"], ["Your dashboard", "/dashboard"], ["Developer API", "/developers"], ["Admin", "/admin"]]],
 ] as const;
 
-export function Footer({ footer }: { footer: Settings["footer"] }) {
+export function Footer({ footer, stats }: { footer: Settings["footer"]; stats: (string | number)[][] }) {
   const socials = [
     ["GitHub", footer.github, FaGithub],
     ["Instagram", footer.instagram, FaInstagram],
@@ -22,7 +24,10 @@ export function Footer({ footer }: { footer: Settings["footer"] }) {
 
   return (
     <footer className="border-t border-line pb-28 text-sm md:pb-0">
-      <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <dl className="mb-10 grid grid-cols-2 gap-6 md:grid-cols-4">
+          {stats.map(([n, label]) => <div key={label}><dd className="type-page">{n}</dd><dt className="text-muted">{label}</dt></div>)}
+        </dl>
         {/* Invite visitors to do something */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-8">
           <div className="max-w-xl">
@@ -35,8 +40,8 @@ export function Footer({ footer }: { footer: Settings["footer"] }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-8 pt-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
-          <div className="col-span-2 max-w-xs text-muted md:col-span-1">
+        <div className="grid grid-cols-2 gap-8 pt-8 md:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_1fr]">
+          <div className="col-span-2 max-w-xs text-muted md:col-span-3 lg:col-span-1">
             <Logo className="mb-3 h-7 w-auto" />
             <p>{footer.tagline}</p>
             <ul className="mt-3 flex gap-1">

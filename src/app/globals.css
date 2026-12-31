@@ -113,3 +113,44 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; text-wra
 .prose-blog > p:first-of-type::first-letter { float: left; font-size: 3.6em; line-height: 0.85; padding: 0.06em 0.1em 0 0; font-weight: 600; }
 .nav-progress { transform-origin: left; animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.1, 1) forwards; }
 @keyframes nav-progress { from { transform: scaleX(0.05); } to { transform: scaleX(0.95); } }
+
+/* ---------- Design system: type scale, surfaces and motion ---------- */
+:root { --radius: 22px; --success: #059669; --danger: #e11d48; --warning: #d97706; --info: #0284c7;
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px -16px rgb(15 23 42 / 0.25);
+  --shadow-2: 0 2px 6px rgb(15 23 42 / 0.08), 0 28px 50px -28px rgb(15 23 42 / 0.45); }
+@utility type-hero { font-family: var(--font-display); font-size: clamp(2.6rem, 7vw, 5.25rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 800; }
+@utility type-page { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 750; }
+@utility type-section { font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.2; letter-spacing: -0.025em; font-weight: 700; }
+
+/* Dark stage behind the home and tool page headers */
+.stage { position: relative; z-index: 20; isolation: isolate; color: #f8fafc; border-radius: 32px;
+  background: radial-gradient(50rem 28rem at 12% 0%, rgb(37 99 235 / 0.55), transparent 65%),
+    radial-gradient(40rem 26rem at 95% 20%, rgb(6 182 212 / 0.35), transparent 65%),
+    radial-gradient(36rem 26rem at 55% 120%, rgb(124 58 237 / 0.45), transparent 70%), #0a1022; }
+.stage .glass { background: rgb(255 255 255 / 0.09); border-color: rgb(255 255 255 / 0.16); color: #fff; }
+.stage input::placeholder { color: rgb(255 255 255 / 0.65); }
+
+/* Tool cards: lift, coloured glow and a light that follows the mouse */
+.tool-card { position: relative; display: flex; flex-direction: column; border-radius: var(--radius); background: var(--solid); border: 1px solid var(--line); box-shadow: var(--shadow-1); transition: transform 300ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms, border-color 300ms; }
+@media (hover: hover) {
+  .tool-card:hover { transform: translateY(-6px); border-color: color-mix(in srgb, var(--hue) 55%, var(--line)); box-shadow: var(--shadow-2), 0 18px 45px -22px var(--hue); }
+  .tool-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 300ms; background: radial-gradient(14rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--hue) 14%, transparent), transparent 70%); }
+  .tool-card:hover::after { opacity: 1; }
+  .tool-card:hover .tool-cover { transform: scale(1.07); }
+}
+.tool-cover { transition: transform 500ms cubic-bezier(.2,.8,.2,1); }
+
+/* Sections slide up as they scroll into view (where the browser supports it) */
+@supports (animation-timeline: view()) {
+  .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 22%; }
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+.float { animation: float 7s ease-in-out infinite alternate; }
+@keyframes float { to { transform: translateY(-14px) rotate(3deg); } }
+.shimmer { border-radius: var(--radius); background: linear-gradient(100deg, var(--line) 30%, transparent 50%, var(--line) 70%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.pop { position: relative; }
+.pop > i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 2px; pointer-events: none; animation: burst 700ms ease-out forwards; }
+@keyframes burst { to { transform: translate(var(--x), var(--y)) rotate(220deg); opacity: 0; } }
+dialog { margin: auto; }
+dialog::backdrop { background: rgb(2 6 23 / 0.6); backdrop-filter: blur(6px); }

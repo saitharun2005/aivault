@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Minus } from "lucide-react";
+import { RecentAndRecommended } from "@/components/recent";
+import { gradient } from "@/lib/hues";
 import { RecordView, SaveButton, ShareButton, VisitButton } from "@/components/actions";
 import { Grid, PromptCard, ToolCard, ToolIcon } from "@/components/cards";
 import { ReportButton } from "@/components/report-button";
@@ -50,7 +52,7 @@ export default async function ToolPage({ params }: Props) {
   const facts = [
     ["Developer", tool.developer], ["Launched", tool.launched], ["Pricing", tool.pricing],
     ["Free tier", tool.freeTier ? "Yes" : "No"], ["API", tool.api ? "Available" : "Not listed"],
-    ["Platforms", tool.platforms.join(", ")], ["Licence", tool.license ?? ""], ["Privacy", tool.privacy],
+    ["Platforms", tool.platforms.join(", ")], ["Languages", tool.languages ?? ""], ["Licence", tool.license ?? ""], ["Privacy", tool.privacy],
   ].filter(([, v]) => v);
 
   return (
@@ -58,15 +60,17 @@ export default async function ToolPage({ params }: Props) {
       {/* Escaping "<" stops user-submitted text from closing the script tag. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <RecordView slug={tool.slug} />
-      <header className="flex flex-col gap-6 pt-10 sm:flex-row sm:items-center">
-        <ToolIcon tool={tool} className="size-28 text-4xl" />
-        <div className="flex-1">
-          <h1 className="text-3xl font-bold">{tool.name}</h1>
-          <p className="mt-1 text-lg text-muted">{tool.description}</p>
-          <p className="mt-2 text-sm">
-            <Link href={`/categories/${tool.category}`} className="text-link underline">{category?.name}</Link>
-            <span className="text-muted">, {tool.subcategory}</span>
-          </p>
+      <nav aria-label="Breadcrumb" className="mt-4 text-sm text-muted"><Link href="/tools" className="hover:text-link">Tools</Link> / <Link href={`/categories/${tool.category}`} className="hover:text-link">{category?.name}</Link> / {tool.name}</nav>
+      <header className="mt-3 overflow-hidden rounded-[32px] border border-line bg-solid">
+        <div aria-hidden className="relative h-36 sm:h-52" style={{ background: gradient(tool.category) }}>
+          <span className="absolute -top-16 right-10 size-64 rounded-full border border-white/30" />
+          <span className="absolute -bottom-24 right-48 size-52 rounded-full bg-white/10" />
+        </div>
+        <div className="px-5 pb-6 sm:px-10">
+          <ToolIcon tool={tool} className="relative -mt-14 size-28 border-4 border-solid text-4xl" />
+          <h1 className="type-page mt-4">{tool.name}</h1>
+          <p className="mt-2 max-w-2xl text-lg text-muted">{tool.description}</p>
+          <p className="mt-2 text-sm text-muted">{tool.subcategory} by {tool.developer}, {tool.pricing}</p>
         </div>
       </header>
       <div className="mt-6 flex flex-wrap gap-2">
@@ -90,7 +94,10 @@ export default async function ToolPage({ params }: Props) {
       )}
       <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">{tool.tags.map((t) => <li key={t}><Link href={`/tools?q=${encodeURIComponent(t)}`}><Badge>{t}</Badge></Link></li>)}</ul>
 
-      <div className="mt-8 grid gap-4 lg:grid-cols-3">
+      <nav aria-label="On this page" className="sticky top-16 z-30 -mx-4 mt-8 flex gap-2 overflow-x-auto bg-bg/90 px-4 py-2 backdrop-blur [scrollbar-width:none]">
+        {[["overview", "Overview"], ["reviews", "Reviews"], ["alternatives", "Alternatives"], ["faq", "Questions"]].map(([id, label]) => <a key={id} href={`#${id}`} className="chip shrink-0">{label}</a>)}
+      </nav>
+      <div id="overview" className="mt-4 grid scroll-mt-32 gap-4 lg:grid-cols-3">
         <Card>
           <h2 className="mb-3 text-lg font-semibold">Pros</h2>
           <ul className="space-y-2">{tool.pros.map((p) => <li key={p} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />{p}</li>)}</ul>
@@ -125,10 +132,22 @@ export default async function ToolPage({ params }: Props) {
         <Section title="Tutorials"><ul>{tool.tutorials.map((t) => <li key={t.url}><a href={t.url} className="text-link underline">{t.title}</a></li>)}</ul></Section>
       )}
       {packs.length > 0 && <Section title="Prompt packs"><Grid>{packs.map((p) => <PromptCard key={p.slug} prompt={p} />)}</Grid></Section>}
-      <Reviews toolSlug={tool.slug} />
+      <div id="reviews" className="scroll-mt-32"><Reviews toolSlug={tool.slug} /></div>
+      <div id="alternatives" className="scroll-mt-32" />
       {tool.pricing === "Paid" && freeOptions.length > 0 && <Section title="Start with these for free"><Grid>{freeOptions.map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid></Section>}
       {alternatives.length > 0 && <Section title="Alternatives"><Grid>{alternatives.map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid></Section>}
       {others.length > 0 && <Section title="Related tools"><Grid>{others.map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid></Section>}
+      <div id="faq" className="scroll-mt-32">
+        <Section title={`Questions about ${tool.name}`}>
+          <div className="max-w-3xl">
+            {[[`Is ${tool.name} free?`, tool.freeNote ?? (tool.freeTier ? "It can be started for free. Limits can apply, so check the official site." : "No free tier is listed for it.")],
+              [`What is ${tool.name} good for?`, tool.useCases], [`Where can I use it?`, tool.platforms.join(", ")], [`Does it have an API?`, tool.api ? "Yes, an API is listed." : "No API is listed."]].filter(([, a]) => a).map(([q, a]) => (
+              <details key={q} className="border-b border-line py-4"><summary className="cursor-pointer text-lg font-semibold">{q}</summary><p className="mt-2 text-muted">{a}</p></details>
+            ))}
+          </div>
+        </Section>
+      </div>
+      <RecentAndRecommended />
     </article>
   );
 }

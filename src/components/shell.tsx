@@ -1,7 +1,7 @@
 "use client";
 // Header, mobile tab bar, command palette, shortcuts and notifications.
 import { Command } from "cmdk";
-import { Bell, BookOpen, Compass, Globe, LayoutGrid, Moon, Newspaper, Wallet, Package, Search, Sparkles, Sun, User } from "lucide-react";
+import { Bell, Bookmark, BookOpen, ChevronDown, Compass, Globe, LayoutGrid, Moon, Newspaper, Wallet, Package, Search, Sparkles, Sun, User } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -14,6 +14,9 @@ import { useTools } from "@/hooks/use-tools";
 import { firebaseEnabled } from "@/lib/firebase";
 import { readLocal, writeLocal } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { categories } from "@/data/categories";
+import { gradient } from "@/lib/hues";
+import type { Headline } from "@/lib/news";
 
 const nav = [
   { href: "/tools", label: "Tools", icon: LayoutGrid, also: [] as string[] },
@@ -30,7 +33,37 @@ const jumps: Record<string, string> = { h: "/", t: "/tools", p: "/prompts", w: "
 
 export interface PaletteItem { label: string; href: string; group: string }
 
-export function Shell({ items }: { items: PaletteItem[] }) {
+// Desktop menu: opens on hover, click or keyboard.
+function Menu({ label, active, children, wide }: { label: string; active?: boolean; wide?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  return (
+    <div className="hidden lg:block" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(true)}
+        className={cn("nav-link flex items-center gap-1 rounded-full px-3 py-1.5 text-sm whitespace-nowrap text-muted", active && "bg-primary/10 text-link")}>
+        {label}<ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && (
+        <div className={cn("absolute top-full pt-2", wide ? "inset-x-3 mx-auto max-w-6xl" : "w-96")}>
+          <div className="rounded-card border border-line bg-solid p-4 shadow-2xl">{children}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const menuRow = "row-hover block rounded-xl px-3 py-2 text-sm";
+
+export function Shell({ items, news }: { items: PaletteItem[]; news: Headline[] }) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const router = useRouter();
   const path = usePathname();
   const { user } = useAuth();
@@ -63,24 +96,48 @@ export function Shell({ items }: { items: PaletteItem[] }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 px-3 pt-3">
-        <nav aria-label="Main" className="glass mx-auto flex h-14 max-w-6xl items-center gap-1 rounded-full px-3">
-          <Link href="/" className="mr-3 flex shrink-0 items-center">
+      <header className={cn("sticky top-0 z-40 px-3 transition-[padding] duration-300", scrolled ? "pt-1" : "pt-3")}>
+        <nav aria-label="Main" className={cn("glass mx-auto flex max-w-6xl items-center gap-0.5 rounded-full px-3 transition-all duration-300", scrolled ? "h-12 !bg-solid/85 shadow-xl backdrop-blur-xl" : "h-16")}>
+          <Link href="/" className="mr-2 flex shrink-0 items-center">
             <Logo className="h-7 w-auto" />
           </Link>
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={inSection(path, n) ? "page" : undefined}
-              className="nav-link hidden rounded-full px-3 py-1.5 text-sm whitespace-nowrap text-muted aria-[current=page]:bg-primary/10 aria-[current=page]:text-link lg:block">
-              {n.label}
-            </Link>
+          <Menu label="Categories" wide active={path.startsWith("/categories") || path.startsWith("/tools")}>
+            <div className="grid grid-cols-4 gap-1">
+              {categories.map((c) => (
+                <Link key={c.slug} href={`/categories/${c.slug}`} className="row-hover flex items-center gap-3 rounded-xl p-2">
+                  <span aria-hidden className="size-9 shrink-0 rounded-xl" style={{ background: gradient(c.slug) }} />
+                  <span className="min-w-0"><span className="block truncate text-sm font-semibold">{c.name}</span><span className="block truncate text-xs text-muted">{c.blurb}</span></span>
+                </Link>
+              ))}
+            </div>
+            <Link href="/tools" className="mt-2 inline-block px-2 text-sm font-medium text-link">All tools</Link>
+          </Menu>
+          <Menu label="Trending" active={path.startsWith("/trending")}>
+            {[["/trending", "Trending today", "What people are opening and saving"], ["/free-vs-paid", "Free vs paid", "Free options beside paid tools"], ["/prompts", "Popular prompts", "Copy and use them"], ["/workflows", "Workflows", "Step-by-step tool chains"]].map(([href, title, text]) => (
+              <Link key={href} href={href} className={menuRow}><span className="block font-semibold">{title}</span><span className="text-xs text-muted">{text}</span></Link>
+            ))}
+          </Menu>
+          <Menu label="News" active={path.startsWith("/news")}>
+            {news.map((h) => (
+              <a key={h.url} href={h.url} target="_blank" rel="noopener noreferrer" className={menuRow}><span className="line-clamp-2 font-medium">{h.title}</span><span className="text-xs text-muted">{h.source}</span></a>
+            ))}
+            <Link href="/news" className="mt-1 inline-block px-3 text-sm font-medium text-link">All news</Link>
+          </Menu>
+          {[["/compare", "Compare"], ["/collections", "Collections"]].map(([href, label]) => (
+            <Link key={href} href={href} aria-current={path.startsWith(href) ? "page" : undefined}
+              className="nav-link hidden rounded-full px-3 py-1.5 text-sm text-muted aria-[current=page]:bg-primary/10 aria-[current=page]:text-link lg:block">{label}</Link>
           ))}
           <div className="ml-auto flex items-center">
-            <Button variant="ghost" size="icon" onClick={() => setPalette(true)} aria-label="Open command palette (Ctrl or Command K)"><Search className="size-4" /></Button>
+            <button type="button" onClick={() => setPalette(true)} aria-label="Search (Ctrl or Command K)" className="nav-link flex h-9 items-center gap-2 rounded-full border border-line px-3 text-sm text-muted">
+              <Search className="size-4" aria-hidden /><span className="hidden xl:inline">Search</span><kbd className="hidden text-xs xl:inline">Ctrl K</kbd>
+            </button>
+            <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex"><Link href="/dashboard" aria-label="Bookmarks"><Bookmark className="size-4" /></Link></Button>
             <Notifications />
             <Button variant="ghost" size="icon" aria-label="Switch light or dark mode" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
               {mounted && resolvedTheme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </Button>
-            <Button asChild size="sm" className="ml-1">
+            <Button asChild size="sm" variant="outline" className="ml-1 hidden md:inline-flex"><Link href="/submit">Submit tool</Link></Button>
+            <Button asChild size="sm" variant="gradient" className="ml-1">
               <Link href={user ? "/dashboard" : "/login"}>{user ? "My vault" : "Sign in"}</Link>
             </Button>
           </div>

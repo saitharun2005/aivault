@@ -1,12 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Bot, Briefcase, Code, Coins, FolderOpen, GraduationCap, HeartPulse, Image as ImageIcon, Megaphone, MessageCircle, Mic, Music, PenLine, Puzzle, Repeat, Scale, Search, Smartphone, Terminal, Video, Zap, Clock } from "lucide-react";
 import { SaveButton } from "./actions";
 import { CoverArt } from "./cover-art";
-import { SiteIcon } from "./site-icon";
+import { ToolIcon } from "./tool-icon";
 import { Badge, Card } from "./ui";
 import type { Category, Collection, Prompt, Tool, Workflow } from "@/lib/types";
-import { cn, shortDate } from "@/lib/utils";
+
 
 const icons: Record<string, typeof Bot> = {
   chat: MessageCircle, image: ImageIcon, video: Video, code: Code, pen: PenLine, zap: Zap, search: Search, school: GraduationCap,
@@ -14,48 +13,8 @@ const icons: Record<string, typeof Bot> = {
   open: FolderOpen, terminal: Terminal, phone: Smartphone, puzzle: Puzzle,
 };
 
-// Dark enough that white letters stay readable on every icon.
-const tints = ["from-[#4f46e5] to-[#6d28d9]", "from-[#0e7490] to-[#4338ca]", "from-[#7c3aed] to-[#a21caf]", "from-[#047857] to-[#0e7490]", "from-[#1e293b] to-[#4f46e5]"];
-
-/** App-store style icon: your uploaded logo, else the website's own icon, else two letters. */
-export function ToolIcon({ tool, className }: { tool: Pick<Tool, "name" | "logoUrl" | "website">; className?: string }) {
-  const tint = tints[[...tool.name].reduce((n, c) => n + c.charCodeAt(0), 0) % tints.length];
-  return (
-    <div aria-hidden className={cn("relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-[28%] bg-gradient-to-br font-display text-xl font-bold text-white shadow-md", tint, className)}>
-      {tool.logoUrl ? (
-        <Image src={tool.logoUrl} alt="" fill sizes="96px" className="object-cover" />
-      ) : (
-        <>
-          {tool.name.slice(0, 2)}
-          <SiteIcon website={tool.website} />
-        </>
-      )}
-    </div>
-  );
-}
-
-export function ToolCard({ tool }: { tool: Tool }) {
-  return (
-    <Card className="lift relative flex flex-col gap-3">
-      <div className="flex items-center gap-3">
-        <ToolIcon tool={tool} />
-        <div className="min-w-0">
-          <h3 className="truncate text-lg font-semibold">
-            {/* after:inset-0 makes the whole card clickable */}
-            <Link href={`/tools/${tool.slug}`} className="after:absolute after:inset-0">{tool.name}</Link>
-          </h3>
-          <p className="truncate text-sm text-muted">{tool.subcategory}</p>
-        </div>
-      </div>
-      <p className="line-clamp-2 flex-1 text-sm text-muted">{tool.description}</p>
-      {tool.checkedOn && <p className="text-xs text-link">Free plan checked {shortDate(tool.checkedOn)}</p>}
-      <div className="flex items-center justify-between">
-        <Badge>{tool.pricing}</Badge>
-        <div className="relative z-10"><SaveButton type="tool" slug={tool.slug} name={tool.name} compact /></div>
-      </div>
-    </Card>
-  );
-}
+export { ToolCard } from "./tool-card";
+export { ToolIcon };
 
 /** Ranked row, like a store chart. */
 export function ToolRow({ tool, rank, note }: { tool: Tool; rank: number; note?: string }) {
