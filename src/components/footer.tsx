@@ -6,10 +6,11 @@ import type { Settings } from "@/lib/settings";
 import { isWebUrl } from "@/lib/utils";
 
 const columns = [
+  ["Free tools", [["All free tools", "/free-tools"], ["Text", "/free-tools/c/text"], ["Images", "/free-tools/c/images"], ["PDF", "/free-tools/c/pdf"], ["Creator", "/free-tools/c/creator"]]],
   ["Popular categories", [["Chatbots", "/categories/chatbots"], ["Image generation", "/categories/image-generation"], ["Video generation", "/categories/video-generation"], ["Coding", "/categories/coding"], ["Agents", "/categories/agents"]]],
   ["Popular tools", [["ChatGPT", "/tools/chatgpt"], ["Claude", "/tools/claude"], ["Gemini", "/tools/gemini"], ["Perplexity", "/tools/perplexity"], ["NotebookLM", "/tools/notebooklm"]]],
   ["Discover", [["All tools", "/tools"], ["Categories", "/categories"], ["Free vs paid", "/free-vs-paid"], ["AI news", "/news"], ["Useful websites", "/sites"], ["Prompts", "/prompts"], ["Workflows", "/workflows"]]],
-  ["Choose", [["Compare tools", "/compare"], ["Starter kits", "/collections"], ["Blog", "/blog"], ["Handbook", "/docs"]]],
+  ["Choose", [["Compare tools", "/compare"], ["Starter kits", "/collections"], ["DM automation", "/guides/dm-automation"], ["Blog", "/blog"], ["Handbook", "/docs"]]],
   ["Take part", [["Submit or report", "/submit"], ["Your dashboard", "/dashboard"], ["Developer API", "/developers"], ["Admin", "/admin"]]],
 ] as const;
 
@@ -40,8 +41,8 @@ export function Footer({ footer, stats }: { footer: Settings["footer"]; stats: (
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-8 pt-8 md:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_1fr]">
-          <div className="col-span-2 max-w-xs text-muted md:col-span-3 lg:col-span-1">
+        <div className="grid grid-cols-2 gap-8 pt-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr_1fr]">
+          <div className="col-span-2 max-w-xs text-muted md:col-span-3 lg:col-span-4 xl:col-span-1">
             <Logo className="mb-3 h-7 w-auto" />
             <p>{footer.tagline}</p>
             <ul className="mt-3 flex gap-1">

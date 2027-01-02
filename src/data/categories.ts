@@ -22,6 +22,7 @@ const list: [string, string, string][] = [
   ["Developer Tools", "terminal", "SDKs, APIs and infrastructure"],
   ["Mobile Apps", "phone", "Built for your phone"],
   ["Chrome Extensions", "puzzle", "Works inside your browser"],
+  ["DM Automation", "chat", "Send links when people comment"],
 ];
 
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");

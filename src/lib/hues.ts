@@ -5,7 +5,7 @@ const hues: Record<string, [string, string]> = {
   education: ["#4f46e5", "#22d3ee"], voice: ["#db2777", "#8b5cf6"], music: ["#9333ea", "#f43f5e"], automation: ["#0891b2", "#10b981"],
   agents: ["#4338ca", "#a855f7"], marketing: ["#ea580c", "#db2777"], finance: ["#15803d", "#84cc16"], healthcare: ["#0d9488", "#38bdf8"],
   legal: ["#475569", "#6366f1"], "open-source": ["#16a34a", "#14b8a6"], "developer-tools": ["#1e40af", "#7c3aed"],
-  "mobile-apps": ["#0284c7", "#a78bfa"], "chrome-extensions": ["#ca8a04", "#22c55e"],
+  "dm-automation": ["#be185d", "#7c3aed"], "mobile-apps": ["#0284c7", "#a78bfa"], "chrome-extensions": ["#ca8a04", "#22c55e"],
 };
 export const hue = (category: string) => hues[category] ?? hues.chatbots;
 export const gradient = (category: string) => `linear-gradient(135deg, ${hue(category)[0]}, ${hue(category)[1]})`;

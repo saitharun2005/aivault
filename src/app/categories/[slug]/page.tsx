@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Grid, ToolCard } from "@/components/cards";
 import { Empty, PageTitle } from "@/components/ui";
@@ -23,6 +24,7 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <>
       <PageTitle title={category.name}>{category.blurb}</PageTitle>
+      {category.slug === "dm-automation" && <p className="mb-6"><Link href="/guides/dm-automation" className="font-semibold text-link underline">Set it up step by step</Link></p>}
       {tools.length ? <Grid>{tools.map((t) => <ToolCard key={t.slug} tool={t} />)}</Grid> : <Empty>No tools here yet. <a href="/submit" className="text-link underline">Submit one</a>.</Empty>}
     </>
   );

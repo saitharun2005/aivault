@@ -57,6 +57,7 @@ export const collections: Collection[] = [
   { slug: "free-image-tools", title: "Open source image kit", summary: "Generate and fix pictures on your own computer.", tools: ["comfyui", "flux", "fooocus", "upscayl", "rembg"] },
   { slug: "automate-work", title: "Automate repeat work", summary: "Connect apps so tasks run by themselves.", tools: ["n8n", "zapier", "make-com", "dify"] },
   { slug: "make-music", title: "Make music", summary: "Songs, background tracks and stems.", tools: ["suno", "udio", "audiocraft-musicgen", "demucs"] },
+  { slug: "instagram-dm-kit", title: "Instagram DM automation kit", summary: "Send your link automatically when people comment.", tools: ["repli", "linkdm", "superprofile", "manychat"] },
   { slug: "exam-prep", title: "Exam prep kit", summary: "Turn notes into explanations and practice questions.", tools: ["notebooklm", "chatgpt", "claude", "perplexity"] },
   { slug: "resume-interview", title: "Resume and interview kit", summary: "Write the resume, then practise saying it.", tools: ["kickresume", "teal", "rezi", "yoodli", "grammarly"] },
   { slug: "final-year-project", title: "Final-year project kit", summary: "Read papers, plan the work and build it.", tools: ["perplexity", "consensus", "scispace", "github-copilot", "cursor"] },
